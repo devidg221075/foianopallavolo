@@ -2239,6 +2239,63 @@
      "d": "Diventa sponsor"
     }
    ]
+  },
+  "classifica_f": {
+   "titolo": "Classifica Prima Divisione",
+   "aiuto": "La Prima Divisione non ha collegamento automatico con la FIPAV: aggiorna qui la classifica dopo ogni giornata. Compare sulla Panoramica.",
+   "campi": [
+    {
+     "k": "aggiornata",
+     "t": "testo",
+     "e": "Aggiornata al (es. 14 dicembre)",
+     "d": ""
+    },
+    {
+     "k": "link",
+     "t": "link",
+     "e": "Link alla classifica ufficiale FIPAV (facoltativo)",
+     "d": ""
+    },
+    {
+     "k": "squadre",
+     "t": "elenco",
+     "e": "Squadre in classifica (in ordine di posizione)",
+     "voce": "Squadra",
+     "d": [],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Squadra",
+       "d": ""
+      },
+      {
+       "k": "punti",
+       "t": "testo",
+       "e": "Punti",
+       "d": ""
+      },
+      {
+       "k": "giocate",
+       "t": "testo",
+       "e": "Partite giocate",
+       "d": ""
+      },
+      {
+       "k": "vinte",
+       "t": "testo",
+       "e": "Vinte",
+       "d": ""
+      },
+      {
+       "k": "perse",
+       "t": "testo",
+       "e": "Perse",
+       "d": ""
+      }
+     ]
+    }
+   ]
   }
  }
 }

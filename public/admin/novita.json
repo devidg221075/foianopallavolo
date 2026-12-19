@@ -1,6 +1,18 @@
 {
-  "versione": "2.5.0",
+  "versione": "2.5.1",
   "voci": [
+    {
+      "versione": "2.5.1",
+      "data": "2026-12-19",
+      "titolo": "Classifiche, scorciatoie, schermi grandi e menu a fisarmonica",
+      "dettagli": [
+        "Panoramica: in alto a destra le classifiche. Serie C si aggiorna da sola con la FIPAV; la Prima Divisione si compila a mano da «Squadre e rose › Classifica Prima Div.».",
+        "Nuovi riquadri «Serie C · altre gare» (la giornata in corso del girone) e «Calendari e risultati» con scorciatoie al girone FIPAV e al calendario di ogni squadra.",
+        "Il contenuto usa tutta la larghezza degli schermi grandi, con moduli su due colonne.",
+        "Menu laterale a fisarmonica: i gruppi si aprono e chiudono, si apre solo quello della pagina in uso.",
+        "Tutto il backoffice usa il font Inter."
+      ]
+    },
     {
       "versione": "2.5.0",
       "data": "2026-12-19",

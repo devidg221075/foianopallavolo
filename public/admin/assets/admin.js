@@ -174,7 +174,7 @@ const VOCI_MENU = [
   { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
   { gruppo: "Calendario e risultati", voci: [["calendario", "Partite e risultati"], ["calendario-nuova", "+ Nuova partita da giocare"]] },
   { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:club", "Il club"], ["pagina:storia", "Dal 1976 · storia"], ["pagina:news", "Notizie"], ["pagina:sponsor", "Sponsor"], ["pagina:contatti", "Pagina Contatti"], ["pagine", "Nuove pagine"]] },
-  { gruppo: "Squadre e rose", voci: [["pagina:squadra_c", "Serie C maschile"], ["pagina:squadra_f", "Prima Divisione femminile"], ["pagina:squadra_gm", "Giovanili maschili"], ["pagina:squadra_gf", "Giovanili femminili"], ["pagina:squadra_mini", "Minivolley"]] },
+  { gruppo: "Squadre e rose", voci: [["pagina:squadra_c", "Serie C maschile"], ["pagina:squadra_f", "Prima Divisione femminile"], ["pagina:squadra_gm", "Giovanili maschili"], ["pagina:squadra_gf", "Giovanili femminili"], ["pagina:squadra_mini", "Minivolley"], ["pagina:classifica_f", "Classifica Prima Div."]] },
   { gruppo: "Menu, footer e contatti", voci: [["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
   { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
 ];
@@ -198,18 +198,32 @@ function chiaveVista() {
   return vista.nome;
 }
 
+let gruppoAperto = null, ultimaVoce = null;
 function menu() {
   const attiva = chiaveVista();
-  return h("nav", { class: "menu", "aria-label": "Sezioni del backoffice" },
+  const gAttivo = VOCI_MENU.find((g) => g.gruppo && g.voci.some(([k]) => k === attiva));
+  // aprendo una voce si apre il suo gruppo; gli altri restano chiusi
+  if (ultimaVoce !== attiva) { ultimaVoce = attiva; if (gAttivo) gruppoAperto = gAttivo.gruppo; }
+  const gruppi = [];
+  const imposta = () => gruppi.forEach(([g, el, testa]) => { const ap = g.gruppo === gruppoAperto; el.classList.toggle("chiuso", !ap); testa.setAttribute("aria-expanded", String(ap)); });
+  const voce = ([k, etichetta, presto]) => presto
+    ? h("span", { class: "voce presto" }, etichetta, h("small", {}, "in arrivo"))
+    : h("button", { class: "voce" + (attiva === k ? " attiva" : ""), "aria-current": attiva === k ? "page" : false, onclick: () => vaiA(k) }, etichetta);
+  const nav = h("nav", { class: "menu", "aria-label": "Sezioni del backoffice" },
     h("div", { class: "marca" }, logo(), h("span", {}, "FOIANO", h("br"), "PALLAVOLO")),
-    VOCI_MENU.map((g) => h("div", { class: "gruppo" }, h("p", {}, g.gruppo),
-      g.voci.map(([k, etichetta, presto]) => presto
-        ? h("span", { class: "voce presto" }, etichetta, h("small", {}, "in arrivo"))
-        : h("button", { class: "voce" + (attiva === k ? " attiva" : ""), "aria-current": attiva === k ? "page" : false, onclick: () => vaiA(k) }, etichetta)))),
+    VOCI_MENU.map((g) => {
+      if (!g.gruppo) return h("div", { class: "gruppo" }, g.voci.map(voce));
+      const testa = h("button", { class: "gruppo-testa", type: "button", onclick: () => { gruppoAperto = gruppoAperto === g.gruppo ? null : g.gruppo; imposta(); } }, h("span", {}, g.gruppo), h("i", { "aria-hidden": "true" }));
+      const el = h("div", { class: "gruppo" }, testa, h("div", { class: "voci" }, g.voci.map(voce)));
+      gruppi.push([g, el, testa]);
+      return el;
+    }),
     h("div", { class: "menu-fondo" },
       h("a", { class: "voce", href: "/", target: "_blank", rel: "noopener" }, "Vedi il sito ↗"),
       h("span", { class: "voce utente-menu" }, sessione.utente.nome),
       h("button", { class: "voce", onclick: async () => { await api("esci", {}); sessione.utente = null; disegna(); } }, "Esci")));
+  imposta();
+  return nav;
 }
 
 function barra() {
@@ -533,12 +547,18 @@ async function vistaUtenti(corpo) {
 
 // ---------- calendario e risultati ----------
 // Partite della Serie C che arrivano in automatico da FIPAV (stesso servizio usato dal sito).
-async function partiteFipav() {
+const FIPAV_GIRONE = "https://public.fipavonline.it/gironi/63592";
+async function datiFipav() {
   try {
     const r = await fetch("/api/fipav.php", { cache: "no-store" });
-    if (!r.ok) return [];
-    const raw = await r.json();
-    const FOIANO = "226262";
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+const FOIANO_ID = "226262";
+function partiteFipav(raw) {
+  try {
+    if (!raw) return [];
+    const FOIANO = FOIANO_ID;
     return (raw.calendar?.data?.matches || [])
       .filter((m) => String(m.team1?.id) === FOIANO || String(m.team2?.id) === FOIANO)
       .map((m) => ({
@@ -552,7 +572,7 @@ async function partiteFipav() {
 }
 
 async function vistaCalendario(corpo) {
-  const [{ partite, squadre }, fipav] = await Promise.all([api("partite"), partiteFipav()]);
+  const [{ partite, squadre }, fipav] = await Promise.all([api("partite"), datiFipav().then(partiteFipav)]);
   const corretti = new Set(partite.map((g) => g.id));
   const soloAuto = fipav.filter((g) => !corretti.has(g.id));
   const msg = h("div");
@@ -623,7 +643,7 @@ async function vistaCalendario(corpo) {
     const l = partite.filter((g) => g.team === k);
     const auto = k === "c" ? soloAuto : [];
     if (!l.length && !auto.length) return null;
-    return h("div", { class: "pannello" }, h("h2", {}, nome),
+    return h("div", { class: "pannello", id: "gruppo-" + k }, h("h2", {}, nome),
       auto.length > 0 && h("p", { class: "aiuto" }, "Le partite della Serie C si aggiornano da sole con la FIPAV. Quelle in «automatica» le puoi solo correggere a mano; puoi anche aggiungerne altre (coppe, amichevoli)."),
       h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data"), h("th", {}, "Partita"), h("th", {}, "Risultato"), h("th", {}, "Giornata"), h("th", {}, "")),
         [...l.map((g) => ({ g, auto: false })), ...auto.map((g) => ({ g, auto: true }))].sort((x, y) => x.g.date.localeCompare(y.g.date) || (x.g.time || "").localeCompare(y.g.time || "")).map((x) => x.auto ? rigaAuto(x.g) : riga(x.g))));
@@ -634,6 +654,11 @@ async function vistaCalendario(corpo) {
       h("p", { class: "aiuto" }, "Qui inserisci a mano le partite delle squadre senza collegamento automatico con la FIPAV (Prima Divisione femminile, giovanili, minivolley…). Compaiono sul sito nelle stesse pagine delle partite automatiche della Serie C, e si aggiornano subito. Il risultato si inserisce dopo la gara con «Risultato / modifica»."),
       !modifica && h("p", {}, h("button", { class: "btn", onclick: () => { vista = { nome: "calendario", modifica: {} }; disegna(); } }, h("span", {}, "+ Nuova partita")))),
     form || "", ...(gruppi.length ? gruppi : [h("div", { class: "pannello" }, h("p", {}, "Ancora nessuna partita inserita."))]));
+  if (vista.squadra) {
+    const el = document.getElementById("gruppo-" + vista.squadra);
+    if (el) el.scrollIntoView({ block: "start" });
+    else corpo.prepend(h("div", { class: "pannello" }, h("p", { class: "aiuto" }, "Per «" + (squadre[vista.squadra] || vista.squadra) + "» non c’è ancora nessuna partita: usa «+ Nuova partita»."))); 
+  }
 }
 
 // ---------- contenuti delle pagine (bozza → anteprima → pubblica) ----------
@@ -794,11 +819,12 @@ function iconaSvg(chiave) {
 async function vistaPanoramica(corpo) {
   corpo.replaceChildren(h("div", { class: "caricamento" }, "Carico la panoramica…"));
   const sicuro = (p, d) => p.catch(() => d);
-  const [{ partite }, fipav, albumR, cont, att, pag, stat] = await Promise.all([
-    sicuro(api("partite"), { partite: [] }), partiteFipav(), sicuro(api("album"), { album: [], da_importare: 0 }),
+  const [{ partite }, rawFipav, albumR, cont, att, pag, stat] = await Promise.all([
+    sicuro(api("partite"), { partite: [] }), datiFipav(), sicuro(api("album"), { album: [], da_importare: 0 }),
     sicuro(api("contenuti"), { modificato: false, pubblicato: {} }), sicuro(api("attivita"), { voci: [] }),
     sicuro(api("pagine"), { pagine: [] }), sicuro(api("statistiche"), { giorni: {}, oggi: "" }),
   ]);
+  const fipav = partiteFipav(rawFipav);
   const oggi = new Date().toISOString().slice(0, 10);
   const corretti = new Set(partite.map((g) => g.id));
   const gare = partite.concat(fipav.filter((g) => !corretti.has(g.id)));
@@ -897,6 +923,61 @@ async function vistaPanoramica(corpo) {
   filtro.addEventListener("change", disegnaCampo);
   disegnaCampo();
 
+  // ---- classifica (Serie C automatica, Prima Divisione a mano) ----
+  const squadreC = ((Array.isArray(rawFipav?.tables) ? rawFipav.tables[0]?.data : rawFipav?.tables?.data)?.teams || [])
+    .map((t) => ({ nome: String(t.title).trim(), punti: t.p, giocate: t.g, vinte: t.gv, perse: t.gp, mia: String(t.id) === FOIANO_ID, pos: Number(t.pos) }))
+    .sort((a, b) => a.pos - b.pos);
+  const clF = (cont.bozza || {}).classifica_f || (cont.pubblicato || {}).classifica_f || {};
+  const squadreF = (clF.squadre || []).filter((x) => x.nome).map((x, i) => ({ nome: x.nome, punti: x.punti, giocate: x.giocate, vinte: x.vinte, perse: x.perse, mia: /foiano/i.test(x.nome), pos: i + 1 }));
+  const tabC = h("button", { class: "attiva", type: "button" }, "Serie C");
+  const tabF = h("button", { type: "button" }, "Prima Divisione");
+  const tabella = h("div", { class: "dash-classifica" });
+  const disegnaClassifica = (qual) => {
+    tabC.classList.toggle("attiva", qual === "c"); tabF.classList.toggle("attiva", qual === "f");
+    const righe = qual === "c" ? squadreC : squadreF;
+    const nota = qual === "c"
+      ? "Girone A · dati FIPAV, si aggiornano da soli."
+      : (clF.aggiornata ? "Aggiornata al " + clF.aggiornata + "." : "Inserita a mano.");
+    tabella.replaceChildren(
+      righe.length
+        ? h("table", {}, h("tr", {}, ["#", "Squadra", "Pt", "G", "V", "P"].map((t) => h("th", {}, t))),
+            righe.map((x) => h("tr", { class: x.mia ? "mia" : "" }, h("td", {}, String(x.pos)), h("td", {}, x.nome), h("td", {}, h("strong", {}, String(x.punti ?? ""))), h("td", {}, String(x.giocate ?? "")), h("td", {}, String(x.vinte ?? "")), h("td", {}, String(x.perse ?? "")))))
+        : h("p", { class: "dash-vuoto" }, qual === "c" ? "Classifica non raggiungibile in questo momento." : "Non hai ancora inserito la classifica della Prima Divisione."),
+      h("p", { class: "aiuto" }, nota),
+      h("p", {}, qual === "c"
+        ? h("a", { class: "link", href: FIPAV_GIRONE + "/classifica", target: "_blank", rel: "noopener" }, "Classifica completa FIPAV ↗")
+        : [h("button", { class: "link", type: "button", onclick: () => vaiA("pagina:classifica_f") }, "Aggiorna la classifica"),
+           clF.link && /^https?:\/\//.test(clF.link) ? [" · ", h("a", { class: "link", href: clF.link, target: "_blank", rel: "noopener" }, "FIPAV ↗")] : ""]));
+  };
+  tabC.addEventListener("click", () => disegnaClassifica("c"));
+  tabF.addEventListener("click", () => disegnaClassifica("f"));
+  disegnaClassifica("c");
+  const cardClassifica = h("article", { class: "dash-card dash-classifica-card" }, h("h3", {}, "Classifiche"), h("div", { class: "dash-tab" }, tabC, tabF), tabella);
+
+  // ---- link rapidi a calendari e risultati ----
+  const vaiCal = (sq) => () => { vista = { nome: "calendario", squadra: sq }; disegna(); };
+  const collegamenti = h("article", { class: "dash-card" }, h("h3", {}, "Calendari e risultati"),
+    h("p", { class: "aiuto" }, "Scorciatoie per entrare subito nelle gare di ogni squadra."),
+    h("div", { class: "dash-scorciatoie" },
+      h("a", { class: "dash-link-rapido", href: FIPAV_GIRONE, target: "_blank", rel: "noopener" }, h("strong", {}, "Serie C · tutto il girone ↗"), h("small", {}, "Calendario e risultati di tutte le squadre (FIPAV)")),
+      h("button", { class: "dash-link-rapido", type: "button", onclick: vaiCal("c") }, h("strong", {}, "Serie C maschile"), h("small", {}, "Le nostre gare, anche da correggere")),
+      h("button", { class: "dash-link-rapido", type: "button", onclick: vaiCal("f") }, h("strong", {}, "Prima Divisione femminile"), h("small", {}, "Inserisci date e risultati")),
+      h("button", { class: "dash-link-rapido", type: "button", onclick: vaiCal("gm") }, h("strong", {}, "Giovanili maschili"), h("small", {}, "Calendario e risultati")),
+      h("button", { class: "dash-link-rapido", type: "button", onclick: vaiCal("gf") }, h("strong", {}, "Giovanili femminili"), h("small", {}, "Calendario e risultati")),
+      h("button", { class: "dash-link-rapido", type: "button", onclick: vaiCal("mini") }, h("strong", {}, "Minivolley"), h("small", {}, "Calendario e risultati"))));
+
+  // ---- altre partite del girone di Serie C (giornata in corso) ----
+  const tutte = (rawFipav?.calendar?.data?.matches || []).filter((m) => String(m.team1?.id) !== FOIANO_ID && String(m.team2?.id) !== FOIANO_ID);
+  const giornataRif = (prossime.find((g) => g.team === "c") || giocate.find((g) => g.team === "c") || {}).round;
+  const altre = tutte.filter((m) => giornataRif && m.day === giornataRif).slice(0, 8);
+  const cardAltre = h("article", { class: "dash-card" }, h("h3", {}, "Serie C · altre gare" + (giornataRif ? " · " + giornataRif : "")),
+    altre.length ? altre.map((m) => h("div", { class: "dash-gara" },
+      h("span", { class: "dash-data" }, GIORNI_BREVI(m.date.split("/").reverse().join("-"))),
+      h("div", {}, h("strong", {}, String(m.team1.title).trim() + " – " + String(m.team2.title).trim())),
+      h("span", { class: "dash-pill" }, m.played ? m["team1-setwin"] + "–" + m["team2-setwin"] : String(m.time || "").replace(".", ":") || "da def.")))
+      : h("p", { class: "dash-vuoto" }, "Nessun dato sulle altre gare del girone."),
+    h("p", {}, h("a", { class: "link", href: FIPAV_GIRONE, target: "_blank", rel: "noopener" }, "Tutto il calendario del girone ↗")));
+
   // ---- ultime modifiche ----
   const ultime = att.voci.filter((x) => x.azione !== "Accesso").slice(0, 5);
   const modifiche = h("article", { class: "dash-card" }, h("h3", {}, "Ultime modifiche"),
@@ -912,8 +993,9 @@ async function vistaPanoramica(corpo) {
 
   corpo.replaceChildren(
     h("div", { class: "dash-testa-pagina" }, h("div", {}, h("small", { class: "dash-stagione" }, "STAGIONE " + stagione), h("h1", {}, "Ciao, " + (nome.split(" ")[0] || ""))), h("div", { class: "dash-destra" }, nuovo, h("i", { class: "dash-avatar", "aria-hidden": "true" }, iniziali))),
-    h("div", { class: "dash-griglia" }, hero, daFare), tiles, statCard,
-    h("h2", { class: "dash-titolo" }, "Dal campo.", filtro), dalCampo, modifiche);
+    h("div", { class: "dash-griglia" }, h("div", { class: "dash-colonna" }, hero, daFare), cardClassifica), tiles, statCard,
+    h("h2", { class: "dash-titolo" }, "Dal campo.", filtro), dalCampo,
+    h("div", { class: "dash-doppio" }, cardAltre, collegamenti), modifiche);
 }
 
 // ---------- nuove pagine con blocchi ----------
