@@ -74,32 +74,97 @@ function logo() {
   return h("img", { src: "/assets/logo-ufficiale-fondo-rosso.png", alt: "Foiano Pallavolo" });
 }
 
+// Modulo per collegare il database MySQL: serve sia all'installazione guidata sia alla pagina «Controllo del server».
+function formDatabase(codice, alTermine, saltabile) {
+  const msg = h("div");
+  const campi = {};
+  const campo = (k, et, tipo, valore, extra) => { campi[k] = h("input", Object.assign({ type: tipo, id: "d-" + k, value: valore, autocomplete: "off" }, extra)); return h("div", {}, h("label", { for: "d-" + k }, et), campi[k]); };
+  const dati = (salva) => ({ codice, salva, host: campi.host.value, db: campi.db.value, utente: campi.utente.value, password: campi.password.value });
+  const esegui = async (salva) => {
+    msg.replaceChildren(messaggio(salva ? "Preparo il database e trasferisco i dati…" : "Provo la connessione…", true));
+    try {
+      const r = await api("wizard-database", dati(salva));
+      if (!salva) msg.replaceChildren(messaggio("Connessione riuscita. Premi «Salva e collega» per usarlo.", true));
+      else { msg.replaceChildren(messaggio("Database collegato" + (r.trasferiti.length ? ": trasferiti " + r.trasferiti.join(", ") + "." : "."), true)); alTermine(true); }
+    } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+  };
+  return h("div", {},
+    h("p", { class: "aiuto" }, "Crea da cPanel → «Database MySQL» un database, un utente e la password, e assegna l’utente al database con tutti i privilegi. Poi inserisci qui i dati: la password resta salvata solo sul server, nella cartella protetta admin/dati."),
+    h("div", { class: "griglia2" },
+      campo("host", "Server del database", "text", "localhost"),
+      campo("db", "Nome del database", "text", "", { placeholder: "es. utente_foiano" }),
+      campo("utente", "Utente del database", "text", "", { placeholder: "es. utente_foiano" }),
+      campo("password", "Password del database", "password", "", { autocomplete: "new-password" })),
+    msg,
+    h("p", {}, h("button", { class: "btn sec", type: "button", onclick: () => esegui(false) }, h("span", {}, "Prova la connessione")), " ",
+      h("button", { class: "btn", type: "button", onclick: () => esegui(true) }, h("span", {}, "Salva e collega")),
+      saltabile ? [" ", h("button", { class: "btn sec", type: "button", onclick: () => alTermine(false) }, h("span", {}, "Salta: uso solo i file"))] : null));
+}
+
 function schermataAccesso() {
   const msg = h("div");
-  const installato = sessione.installato;
-  const campi = installato
-    ? [["email", "E-mail", "email"], ["password", "Password", "password"]]
-    : [["codice", "Codice di installazione", "text"], ["nome", "Il tuo nome", "text"], ["email", "E-mail", "email"], ["password", "Password (almeno 12 caratteri)", "password"]];
-  const inputs = {};
-  const form = h("form", { onsubmit: async (e) => {
-    e.preventDefault();
-    const dati = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
-    try {
-      await api(installato ? "accedi" : "installa", dati);
-      if (!installato) await api("accedi", { email: dati.email, password: dati.password });
-      await avvia();
-    } catch (err) {
-      msg.replaceChildren(messaggio(err.message));
+  if (sessione.installato) {
+    const inputs = {};
+    const form = h("form", { onsubmit: async (e) => {
+      e.preventDefault();
+      try {
+        await api("accedi", { email: inputs.email.value, password: inputs.password.value });
+        await avvia();
+      } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+    } },
+    [["email", "E-mail", "email"], ["password", "Password", "password"]].flatMap(([k, etichetta, tipo]) => {
+      inputs[k] = h("input", { type: tipo, id: "c-" + k, required: true, autocomplete: k === "password" ? "current-password" : "username" });
+      return [h("label", { for: "c-" + k }, etichetta), inputs[k]];
+    }).concat([h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, "Accedi")))]));
+    mostra(h("div", { class: "login" }, logo(), h("h2", {}, "Backoffice galleria"), msg, form));
+    return;
+  }
+  // ---- installazione guidata: codice → controlli → database → primo utente ----
+  let passo = 1;
+  let codice = "";
+  const finestra = h("div", { class: "login ampio" });
+  const intestazione = () => h("p", { class: "passi" }, ["1 · Codice", "2 · Server", "3 · Database", "4 · Primo utente"].map((t, i) => h("span", { class: i + 1 === passo ? "attivo" : i + 1 < passo ? "fatto" : "" }, t)));
+  const disegnaPasso = async () => {
+    const corpo = h("div");
+    finestra.replaceChildren(logo(), h("h2", {}, "Installazione guidata"), intestazione(), corpo);
+    if (passo === 1) {
+      const c = h("input", { type: "text", id: "w-codice", autocomplete: "off" });
+      corpo.append(h("p", { class: "aiuto" }, "Il codice di installazione è nel file admin/dati/codice-installazione.txt: aprilo da cPanel → Gestione file."),
+        h("label", { for: "w-codice" }, "Codice di installazione"), c, msg,
+        h("p", {}, h("button", { class: "btn", type: "button", onclick: async () => {
+          try { codice = c.value.trim(); await api("wizard-controlli", { codice }); msg.replaceChildren(); passo = 2; disegnaPasso(); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+        } }, h("span", {}, "Avanti"))));
+    } else if (passo === 2) {
+      const r = await api("wizard-controlli", { codice });
+      const d = r.diagnostica;
+      const riga = (nome, ok, nota) => h("tr", {}, h("td", {}, nome), h("td", { class: ok ? "si" : "no" }, ok ? "ok" : "da sistemare"), h("td", {}, ok ? "" : nota));
+      corpo.append(h("table", { class: "tabella" },
+        riga("Versione PHP " + d.php, parseFloat(d.php) >= 8.1, "serve PHP 8.1 o superiore (cPanel → Seleziona versione PHP)"),
+        riga("Conversione foto in WebP (GD)", d.gd_webp, "attiva l’estensione «gd» da cPanel → Seleziona versione PHP"),
+        riga("Estensione ZIP", d.zip, "attiva «zip»"), riga("Download da link (cURL)", d.curl, "attiva «curl»"),
+        riga("Cartelle scrivibili", d.scrivibile, "dai permessi 755/775 a admin/dati, assets/galleria-extra, galleria-dati, calendario-dati"),
+        riga("Database MySQL (pdo_mysql)", r.database.pdo_mysql, "attiva «pdo_mysql» per usare il database; si può comunque lavorare con i file"),
+        riga("Esecuzione in secondo piano", d.exec && !!d.php_cli, "facoltativo: funziona anche senza")),
+        h("p", { class: "aiuto" }, "Le voci «da sistemare» si correggono da cPanel e puoi ricaricare questa pagina: l’installazione riparte da qui."),
+        h("p", {}, h("button", { class: "btn", type: "button", onclick: () => { passo = 3; disegnaPasso(); } }, h("span", {}, "Avanti"))));
+    } else if (passo === 3) {
+      corpo.append(h("h3", {}, "Database MySQL"), formDatabase(codice, () => { passo = 4; disegnaPasso(); }, true));
+    } else {
+      const inputs = {};
+      const form = h("form", { onsubmit: async (e) => {
+        e.preventDefault();
+        const dati = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
+        try { await api("installa", Object.assign({ codice }, dati)); await api("accedi", { email: dati.email, password: dati.password }); await avvia(); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+      } },
+      [["nome", "Il tuo nome", "text"], ["email", "E-mail", "email"], ["password", "Password (almeno 12 caratteri)", "password"]].flatMap(([k, etichetta, tipo]) => {
+        inputs[k] = h("input", { type: tipo, id: "c-" + k, required: true, autocomplete: k === "password" ? "new-password" : k === "email" ? "username" : "off" });
+        return [h("label", { for: "c-" + k }, etichetta), inputs[k]];
+      }).concat([msg, h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, "Crea il primo utente")))]));
+      corpo.append(h("p", { class: "aiuto" }, "Ultimo passo: l’account da amministratore. Gli altri utenti li aggiungi dopo, dal menu «Utenti»."), form);
     }
-  } },
-  campi.flatMap(([k, etichetta, tipo]) => {
-    inputs[k] = h("input", { type: tipo, id: "c-" + k, required: true, autocomplete: k === "password" ? (installato ? "current-password" : "new-password") : k === "email" ? "username" : "off" });
-    return [h("label", { for: "c-" + k }, etichetta), inputs[k]];
-  }).concat([h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, installato ? "Accedi" : "Crea il primo utente")))]));
-  mostra(h("div", { class: "login" }, logo(),
-    h("h2", {}, installato ? "Backoffice galleria" : "Prima configurazione"),
-    !installato && h("p", { class: "aiuto" }, "Il codice di installazione è nel file admin/dati/codice-installazione.txt: aprilo da cPanel → Gestione file."),
-    msg, form));
+  };
+  mostra(finestra);
+  disegnaPasso();
 }
 
 // ---------- struttura: menu laterale + piè di pagina con l'ultimo intervento ----------
@@ -526,14 +591,26 @@ async function vistaNovita(corpo) {
 // ---------- controllo del server ----------
 async function vistaServer(corpo) {
   const d = await api("diagnostica");
+  const db = d.database;
   const riga = (nome, valore, buono) => h("tr", {}, h("td", {}, nome), h("td", { class: buono === undefined ? "" : buono ? "si" : "no" }, valore === true ? "sì" : valore === false ? "no" : valore == null ? "non trovato" : String(valore)));
+  const formDb = h("div");
+  const mostraForm = () => formDb.replaceChildren(h("h3", {}, db.configurato ? "Cambia database" : "Collega un database"), formDatabase("", () => disegna(), false));
   corpo.replaceChildren(h("div", { class: "pannello diag" }, h("h2", {}, "Controllo del server"),
     h("p", { class: "aiuto" }, "Serve per sapere se il backoffice può elaborare gli archivi grandi. Se «Esecuzione in secondo piano» è «no», funziona lo stesso ma l’elaborazione dipende dalla pagina."),
     h("table", { class: "tabella" },
       riga("Versione PHP", d.php), riga("Memoria (memory_limit)", d.memory_limit), riga("Tempo massimo (max_execution_time)", d.max_execution_time + " s"),
       riga("Conversione in WebP (GD)", d.gd_webp, d.gd_webp), riga("Estensione ZIP", d.zip, d.zip), riga("Download (cURL)", d.curl, d.curl),
       riga("Esecuzione in secondo piano", d.exec && !!d.php_cli, d.exec && !!d.php_cli), riga("PHP da riga di comando", d.php_cli),
-      riga("Cartelle scrivibili", d.scrivibile, d.scrivibile), riga("Spazio libero", d.spazio_libero_gb == null ? null : d.spazio_libero_gb + " GB"))));
+      riga("Cartelle scrivibili", d.scrivibile, d.scrivibile), riga("Spazio libero", d.spazio_libero_gb == null ? null : d.spazio_libero_gb + " GB"))),
+    h("div", { class: "pannello diag" }, h("h2", {}, "Database e backup"),
+      h("table", { class: "tabella" },
+        riga("Database MySQL", db.configurato ? (db.connesso ? "collegato (" + db.db + " su " + db.host + ")" : "non raggiungibile: si lavora sui file") : "non configurato: si lavora sui file", db.configurato ? db.connesso : undefined),
+        db.errore && riga("Messaggio del database", db.errore, false),
+        db.da_riallineare && riga("Dati da rimandare al database", "sì, lo farà da solo alla prossima connessione riuscita", false)),
+      h("p", { class: "aiuto" }, "Nel database stanno album, partite, utenti e registro. Le foto restano nelle cartelle del sito (assets/galleria-extra) e si salvano con il backup di cPanel. Ogni salvataggio lascia anche una copia dei dati in admin/dati."),
+      h("p", {}, h("a", { class: "btn", href: "api.php?a=backup" }, h("span", {}, "Scarica il backup dei dati")), " ",
+        h("button", { class: "btn sec", type: "button", onclick: mostraForm }, h("span", {}, db.configurato ? "Cambia database" : "Collega un database"))),
+      formDb));
 }
 
 // ---------- avvio ----------

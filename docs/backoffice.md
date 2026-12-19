@@ -42,3 +42,10 @@ Password con almeno 12 caratteri; dopo 6 tentativi sbagliati si aspetta 15 minut
 - In fondo a ogni pagina c'è l'**ultimo intervento** (chi, quando, cosa). Il **Registro attività** elenca le ultime 300 azioni.
 - **Novità del sito**: il file `admin/novita.json` elenca le versioni. Ad ogni caricamento manuale dello ZIP, aggiungi in testa una voce e aumenta `versione`: al primo accesso il backoffice scrive nel registro "Nuova versione del sito caricata" a nome dell'Amministratore del sito.
 - Prompt pronto per la chat di Claude nel browser su cPanel: `docs/prompt-cpanel-claude.md`.
+
+## Installazione guidata e database
+Al primo accesso a `/admin/` parte l'installazione guidata: codice (file `admin/dati/codice-installazione.txt`), controllo del server, database MySQL (facoltativo, si può saltare) e creazione del primo utente. Il database si collega anche in seguito da «Controllo del server».
+- Da cPanel → «Database MySQL»: crea database e utente, assegna all'utente tutti i privilegi, poi inserisci i dati nel wizard. La password è salvata solo in `admin/dati/config-db.json` (cartella protetta).
+- Nel database stanno album, partite, utenti e registro (tabella `fp_documenti`). Ogni salvataggio lascia anche una copia su file in `admin/dati`. Se il database non risponde si lavora sui file e, al ritorno del database, i dati più recenti vengono rimandati da soli.
+- Le foto restano in `assets/galleria-extra` (backup di cPanel). «Scarica il backup dei dati» dà uno ZIP con i dati in JSON.
+- Partite e risultati: inseriti dal backoffice, sono pubblicati in `calendario-dati/partite.json` e uniti alle partite FIPAV nelle pagine pubbliche.

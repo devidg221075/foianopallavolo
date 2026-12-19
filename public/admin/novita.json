@@ -1,6 +1,17 @@
 {
-  "versione": "2.0.0",
+  "versione": "2.1.0",
   "voci": [
+    {
+      "versione": "2.1.0",
+      "data": "2026-12-19",
+      "titolo": "Installazione guidata, database e partite a mano",
+      "dettagli": [
+        "Installazione guidata: codice, controllo del server, database MySQL (facoltativo) e primo utente.",
+        "Database MySQL con copia di sicurezza su file e ripristino automatico se il database non risponde.",
+        "Pulsante per scaricare il backup dei dati.",
+        "Sezione Partite e risultati: le partite inserite a mano compaiono sul sito insieme a quelle FIPAV."
+      ]
+    },
     {
       "versione": "2.0.0",
       "data": "2026-12-19",
@@ -16,19 +27,25 @@
       "versione": "1.9.0",
       "data": "2026-12-19",
       "titolo": "Nuovi album: Cortona e Firenze Ovest",
-      "dettagli": ["Album Cortona – Foiano Pallavolo (121 foto) e Foiano Pallavolo – Firenze Ovest (152 foto), partite del 7 dicembre 2026."]
+      "dettagli": [
+        "Album Cortona – Foiano Pallavolo (121 foto) e Foiano Pallavolo – Firenze Ovest (152 foto), partite del 7 dicembre 2026."
+      ]
     },
     {
       "versione": "1.8.0",
       "data": "2026-12-16",
       "titolo": "Nuovo album: Foiano – Polisportiva Savinese",
-      "dettagli": ["Album della partita del 29 novembre 2026, Serie C maschile (64 foto)."]
+      "dettagli": [
+        "Album della partita del 29 novembre 2026, Serie C maschile (64 foto)."
+      ]
     },
     {
       "versione": "1.0.0",
       "data": "2026-12-15",
       "titolo": "Sito completo fino a questa data",
-      "dettagli": ["Pagine del club, squadre, rosa dei giocatori, calendario e risultati FIPAV, galleria con gli album, loghi dei 50 anni e mascotte, sezione Dal 1976."]
+      "dettagli": [
+        "Pagine del club, squadre, rosa dei giocatori, calendario e risultati FIPAV, galleria con gli album, loghi dei 50 anni e mascotte, sezione Dal 1976."
+      ]
     }
   ]
 }

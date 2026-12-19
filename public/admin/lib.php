@@ -51,6 +51,21 @@ function assicura_cartelle(): void
 // ---------- lettura/scrittura JSON con blocco del file ----------
 function leggi_json(string $file, $default)
 {
+    $doc = nome_documento($file);
+    if ($doc !== null && ($pdo = db()) !== null) {
+        try {
+            $st = $pdo->prepare('SELECT valore FROM fp_documenti WHERE nome = ?');
+            $st->execute([$doc]);
+            $v = $st->fetchColumn();
+            if ($v !== false) {
+                $dati = json_decode((string)$v, true);
+                return $dati === null ? $default : $dati;
+            }
+            return $default;
+        } catch (PDOException $e) {
+            // database non raggiungibile: si usa la copia su file
+        }
+    }
     if (!is_file($file)) {
         return $default;
     }
@@ -68,10 +83,39 @@ function leggi_json(string $file, $default)
 
 function scrivi_json(string $file, $dati): void
 {
+    $doc = nome_documento($file);
+    if ($doc !== null && config_db() !== null) {
+        $ok = false;
+        if (($pdo = db()) !== null) {
+            try {
+                db_salva($pdo, $doc, json_encode($dati, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                $ok = true;
+            } catch (PDOException $e) {
+            }
+        }
+        if (!$ok) {
+            // la copia su file diventa quella più recente: verrà rimandata al database appena torna raggiungibile
+            @file_put_contents(DATI . '/db-da-riallineare', date('c'));
+        }
+    }
     $tmp = $file . '.tmp' . getmypid();
     file_put_contents($tmp, json_encode($dati, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
     @chmod($tmp, 0644);
     rename($tmp, $file);
+}
+
+function esiste_documento(string $file): bool
+{
+    $doc = nome_documento($file);
+    if ($doc !== null && ($pdo = db()) !== null) {
+        try {
+            $st = $pdo->prepare('SELECT 1 FROM fp_documenti WHERE nome = ?');
+            $st->execute([$doc]);
+            return $st->fetchColumn() !== false;
+        } catch (PDOException $e) {
+        }
+    }
+    return is_file($file);
 }
 
 // Modifica l'archivio album in modo "atomico": $fn riceve l'array e lo modifica per riferimento.
@@ -369,7 +413,7 @@ const SQUADRE_GARE = [
 function leggi_partite(): array
 {
     $file = DATI . '/partite.json';
-    if (!is_file($file)) {
+    if (!esiste_documento($file)) {
         // Prima volta: parte dalle gare già presenti nel sito (file partite-iniziali.json).
         $iniziali = leggi_json(ADMIN_DIR . '/partite-iniziali.json', []);
         scrivi_json($file, ['partite' => $iniziali]);
@@ -392,4 +436,154 @@ function modifica_partite(callable $fn)
     flock($lock, LOCK_UN);
     fclose($lock);
     return $ris;
+}
+
+
+// ---------- database MySQL (facoltativo) ----------
+// Con il database configurato (admin/dati/config-db.json, scritto dall'installazione guidata) i documenti
+// albums, utenti, attivita, tentativi e partite stanno nella tabella fp_documenti. Ogni salvataggio lascia
+// anche una copia su file in admin/dati: se il database non risponde il backoffice continua con i file e,
+// quando il database torna, la copia più recente viene rimandata al database (file db-da-riallineare).
+// Le foto stanno sempre nelle cartelle del sito.
+const DOCUMENTI = ['albums', 'utenti', 'attivita', 'tentativi', 'partite'];
+
+function nome_documento(string $file): ?string
+{
+    if (dirname($file) === DATI && preg_match('/^(' . implode('|', DOCUMENTI) . ')\.json$/', basename($file), $m)) {
+        return $m[1];
+    }
+    return null;
+}
+
+function config_db(): ?array
+{
+    $c = is_file(DATI . '/config-db.json') ? json_decode((string)file_get_contents(DATI . '/config-db.json'), true) : null;
+    return is_array($c) && !empty($c['db']) ? $c : null;
+}
+
+function db_connetti(array $c): PDO
+{
+    if (!extension_loaded('pdo_mysql')) {
+        throw new RuntimeException("Su questo server manca l'estensione PHP «pdo_mysql»: attivala da cPanel → Seleziona versione PHP.");
+    }
+    $pdo = new PDO(
+        'mysql:host=' . $c['host'] . ';dbname=' . $c['db'] . ';charset=utf8mb4',
+        $c['utente'],
+        $c['password'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5, PDO::ATTR_EMULATE_PREPARES => false]
+    );
+    return $pdo;
+}
+
+function db_prepara(PDO $pdo): void
+{
+    $pdo->exec('CREATE TABLE IF NOT EXISTS fp_documenti (
+        nome VARCHAR(40) NOT NULL PRIMARY KEY,
+        valore LONGTEXT NOT NULL,
+        aggiornato DATETIME NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+}
+
+function db_salva(PDO $pdo, string $nome, string $json): void
+{
+    $st = $pdo->prepare('INSERT INTO fp_documenti (nome, valore, aggiornato) VALUES (?, ?, NOW())
+        ON DUPLICATE KEY UPDATE valore = VALUES(valore), aggiornato = NOW()');
+    $st->execute([$nome, $json]);
+}
+
+// Connessione condivisa. null = database non configurato oppure non raggiungibile.
+function db(): ?PDO
+{
+    static $pdo = false;
+    if ($pdo !== false) {
+        return $pdo;
+    }
+    $pdo = null;
+    $c = config_db();
+    if ($c === null) {
+        return null;
+    }
+    try {
+        $p = db_connetti($c);
+        db_prepara($p);
+        $flag = DATI . '/db-da-riallineare';
+        if (is_file($flag)) {
+            foreach (DOCUMENTI as $d) {
+                if (is_file(DATI . '/' . $d . '.json')) {
+                    db_salva($p, $d, (string)file_get_contents(DATI . '/' . $d . '.json'));
+                }
+            }
+            @unlink($flag);
+        }
+        $pdo = $p;
+    } catch (Throwable $e) {
+        $GLOBALS['db_errore'] = $e->getMessage();
+    }
+    return $pdo;
+}
+
+// Copia nel database i documenti oggi su file (tiene quello più recente se il database ne ha già).
+function db_migra(PDO $pdo): array
+{
+    $copiati = [];
+    foreach (DOCUMENTI as $d) {
+        $file = DATI . '/' . $d . '.json';
+        if (!is_file($file)) {
+            continue;
+        }
+        $st = $pdo->prepare('SELECT UNIX_TIMESTAMP(aggiornato) FROM fp_documenti WHERE nome = ?');
+        $st->execute([$d]);
+        $nelDb = $st->fetchColumn();
+        if ($nelDb === false || (int)$nelDb < filemtime($file)) {
+            db_salva($pdo, $d, (string)file_get_contents($file));
+            $copiati[] = $d;
+        }
+    }
+    return $copiati;
+}
+
+// Il wizard e le impostazioni del database si possono usare solo con l'accesso fatto oppure, prima
+// dell'installazione, con il codice di installazione.
+function wizard_autorizzato(string $codice): bool
+{
+    if (utente_corrente() !== null) {
+        return true;
+    }
+    return !utenti() && $codice !== '' && hash_equals(codice_installazione(), $codice);
+}
+
+function stato_database(): array
+{
+    $c = config_db();
+    $pdo = $c ? db() : null;
+    return [
+        'configurato' => $c !== null,
+        'connesso' => $pdo !== null,
+        'host' => $c['host'] ?? '',
+        'db' => $c['db'] ?? '',
+        'utente' => $c['utente'] ?? '',
+        'pdo_mysql' => extension_loaded('pdo_mysql'),
+        'errore' => $c && !$pdo ? ($GLOBALS['db_errore'] ?? 'Il database non risponde.') : '',
+        'da_riallineare' => is_file(DATI . '/db-da-riallineare'),
+    ];
+}
+
+// Backup dei dati (non delle foto): uno ZIP con i documenti in formato JSON.
+function crea_backup(): ?string
+{
+    if (!class_exists('ZipArchive')) {
+        return null;
+    }
+    assicura_cartelle();
+    $file = DATI . '/tmp/backup-' . bin2hex(random_bytes(4)) . '.zip';
+    $z = new ZipArchive();
+    if ($z->open($file, ZipArchive::CREATE) !== true) {
+        return null;
+    }
+    foreach (DOCUMENTI as $d) {
+        $z->addFromString($d . '.json', json_encode(leggi_json(DATI . '/' . $d . '.json', []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
+    }
+    $z->addFromString('LEGGIMI.txt', "Backup dei dati del backoffice di Foiano Pallavolo del " . date('d/m/Y H:i') . ".\nLe foto non sono incluse: stanno in assets/galleria-extra (backup di cPanel).\n");
+    $z->close();
+    return $file;
 }

@@ -77,6 +77,46 @@ if ($azione === 'sessione') {
         'squadre' => SQUADRE,
     ]);
 }
+if ($azione === 'wizard-controlli') {
+    if (!wizard_autorizzato($testo('codice', 40))) {
+        registra_tentativo(false);
+        errore('Codice di installazione non valido.');
+    }
+    rispondi(['diagnostica' => diagnostica(), 'database' => stato_database()]);
+}
+if ($azione === 'wizard-database') {
+    // prova la connessione e, se "salva", prepara le tabelle, trasferisce i dati attuali e memorizza le credenziali
+    if (accesso_bloccato()) {
+        errore('Troppi tentativi: riprova tra 15 minuti.', 429);
+    }
+    if (!wizard_autorizzato($testo('codice', 40))) {
+        registra_tentativo(false);
+        errore('Codice di installazione non valido.');
+    }
+    $c = ['host' => $testo('host', 190) ?: 'localhost', 'db' => $testo('db', 64), 'utente' => $testo('utente', 64), 'password' => (string)($in['password'] ?? '')];
+    if ($c['db'] === '' || $c['utente'] === '') {
+        errore('Inserisci il nome del database e dell’utente.');
+    }
+    if (!preg_match('/^[A-Za-z0-9_.:\\-]+$/', $c['host']) || !preg_match('/^[A-Za-z0-9_$-]+$/', $c['db'])) {
+        errore('Host o nome del database con caratteri non validi.');
+    }
+    try {
+        $pdo = db_connetti($c);
+        db_prepara($pdo);
+    } catch (Throwable $e) {
+        errore('Connessione non riuscita: ' . ($e instanceof PDOException ? preg_replace('/^SQLSTATE\[[^\]]*\]\s*(\[\d+\]\s*)?/', '', $e->getMessage()) : $e->getMessage()));
+    }
+    if (empty($in['salva'])) {
+        rispondi(['ok' => true, 'salvato' => false]);
+    }
+    assicura_cartelle();
+    $copiati = db_migra($pdo);
+    file_put_contents(DATI . '/config-db.json', json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+    @chmod(DATI . '/config-db.json', 0600);
+    @unlink(DATI . '/db-da-riallineare');
+    registra_attivita('Database configurato', $c['db'] . ' su ' . $c['host'] . ($copiati ? ' · trasferiti: ' . implode(', ', $copiati) : ''), utente_corrente()['nome'] ?? 'Installazione');
+    rispondi(['ok' => true, 'salvato' => true, 'trasferiti' => $copiati]);
+}
 if ($azione === 'installa') {
     if (utenti()) {
         errore('Il backoffice è già configurato.');
@@ -153,7 +193,21 @@ switch ($azione) {
         rispondi(novita_sito());
 
     case 'diagnostica':
-        rispondi(diagnostica());
+        rispondi(diagnostica() + ['database' => stato_database()]);
+
+    case 'backup': {
+        $f = crea_backup();
+        if ($f === null) {
+            errore('Impossibile creare il backup su questo server (manca l’estensione ZIP).', 500);
+        }
+        registra_attivita('Backup dei dati scaricato');
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="foiano-backup-dati-' . date('Ymd-Hi') . '.zip"');
+        header('Content-Length: ' . filesize($f));
+        readfile($f);
+        @unlink($f);
+        exit;
+    }
 
     case 'crea': {
         $tipo = $testo('tipo', 10) === 'album' ? 'album' : 'partita';
