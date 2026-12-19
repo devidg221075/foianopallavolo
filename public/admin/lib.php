@@ -143,7 +143,11 @@ function pubblica_elenco(): void
     $archivio = leggi_archivio();
     $pub = [];
     $urls = [];
+    $nascosti = [];
     foreach ($archivio['albums'] as $a) {
+        if (!empty($a['statico']) && empty($a['published'])) {
+            $nascosti[] = $a['id']; // album già presente nel sito e poi nascosto: il sito non deve più mostrare quello vecchio
+        }
         if (empty($a['published']) || ($a['status'] ?? '') !== 'ready' || empty($a['photos'])) {
             continue;
         }
@@ -162,12 +166,12 @@ function pubblica_elenco(): void
             'description' => $a['description'] ?? '',
             'cover' => $a['cover'],
             'rowHeight' => 240,
-            'base' => '/assets/galleria-extra/' . $a['id'] . '/',
-            'photos' => array_map(fn($p) => ['file' => $p['file'], 'width' => $p['width'], 'height' => $p['height']], $a['photos']),
+            'base' => $a['base'] ?? ('/assets/galleria-extra/' . $a['id'] . '/'),
+            'photos' => array_map(fn($p) => ['file' => $p['file'], 'width' => $p['width'], 'height' => $p['height']] + (isset($p['alt']) && $p['alt'] !== '' ? ['alt' => $p['alt']] : []), $a['photos']),
         ];
         $urls[] = SITE_URL . '/galleria.html?album=' . $a['id'];
     }
-    scrivi_json(PUBLIC_JSON_DIR . '/albums.json', ['updated' => date('c'), 'albums' => $pub]);
+    scrivi_json(PUBLIC_JSON_DIR . '/albums.json', ['updated' => date('c'), 'hidden' => $nascosti, 'albums' => $pub]);
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $u) {
         $xml .= '  <url><loc>' . htmlspecialchars($u, ENT_XML1) . "</loc></url>\n";

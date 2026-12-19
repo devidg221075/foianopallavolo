@@ -5,6 +5,7 @@ import { ALBUMS } from "../data/gallery";
 // che il backoffice pubblica in /galleria-dati/albums.json. Se il file non c'è (sito senza backoffice) restano
 // solo gli album del codice.
 let remote = [];
+let hidden = [];
 let loaded = false;
 let combined = ALBUMS;
 const listeners = new Set();
@@ -15,7 +16,10 @@ const sortKey = (album) => album.matchDate || "";
 function rebuild() {
   const extra = [...remote].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   const ids = new Set(extra.map((album) => album.id));
-  combined = [...extra, ...ALBUMS.filter((album) => !ids.has(album.id))];
+  combined = [
+    ...extra,
+    ...ALBUMS.filter((album) => !ids.has(album.id) && !hidden.includes(album.id)),
+  ];
   listeners.forEach((listener) => listener());
 }
 
@@ -27,8 +31,10 @@ async function load() {
     if (!response.ok) throw new Error();
     const data = await response.json();
     remote = Array.isArray(data.albums) ? data.albums : [];
+    hidden = Array.isArray(data.hidden) ? data.hidden : [];
   } catch {
     remote = [];
+    hidden = [];
   }
   loaded = true;
   rebuild();

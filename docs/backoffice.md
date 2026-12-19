@@ -56,3 +56,7 @@ Menu «Pagine del sito»: Home · slider, Menu, Footer, Pagina Contatti, Contatt
 - Il sito legge `contenuti-dati/contenuti.json` (cartella creata dal backoffice, non presente nello ZIP). Senza quel file, o per le sezioni mai modificate, restano i testi scritti nel sito.
 - I campi di ogni sezione sono descritti in `admin/schema-contenuti.json`.
 - Foto caricate: `assets/contenuti/` (da includere nei backup di cPanel).
+
+## Importare ciò che c'è già
+- **Album:** in «Album e partite» compare «Importa gli album già presenti sul sito». Le foto vengono copiate in `assets/galleria-extra`; gli album diventano modificabili (anno, squadra, copertina, foto). Quelli importati non si eliminano, si nascondono. Dopo ogni nuovo album aggiunto nel codice, rigenera l'elenco con `node scripts/galleria/esporta-album.mjs`.
+- **Partite:** la Serie C si legge da FIPAV (sola lettura) e ogni gara ha «Correggi a mano»; eliminare la correzione riporta all'automatico.

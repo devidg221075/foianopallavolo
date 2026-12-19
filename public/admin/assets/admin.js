@@ -5,6 +5,7 @@ const app = document.getElementById("app");
 let csrf = "";
 let sessione = null;
 let albums = [];
+let daImportare = 0;
 let vista = { nome: "elenco" };
 let timer = null;
 
@@ -243,7 +244,9 @@ function disegna() {
 }
 
 async function ricarica() {
-  albums = (await api("album")).album;
+  const r = await api("album");
+  albums = r.album;
+  daImportare = r.da_importare || 0;
 }
 
 // ---------- elenco album per anno e squadra ----------
@@ -266,12 +269,25 @@ function vistaElenco(corpo) {
   ordina();
 }
 
+function corpo_elenco_ridisegna() { disegna(); }
+
 function contenutoElenco() {
   const nodi = [h("div", { class: "azioni" },
     h("button", { class: "btn", onclick: () => { vista = { nome: "nuovo", tipo: "partita" }; disegna(); } }, h("span", {}, "+ Nuova partita")),
     h("button", { class: "btn sec", onclick: () => { vista = { nome: "nuovo", tipo: "album" }; disegna(); } }, h("span", {}, "+ Album (evento, squadra, storia)")))];
+  if (daImportare > 0) {
+    const stato = h("div");
+    nodi.push(h("div", { class: "pannello" }, h("h2", {}, "Album già presenti sul sito"),
+      h("p", { class: "aiuto" }, "Ci sono " + daImportare + " album già pubblicati sul sito che non compaiono qui. Importandoli li puoi aprire, cambiare copertina, nascondere o aggiungere foto, come gli altri. Le foto vengono copiate: sul sito non cambia niente."),
+      stato,
+      h("p", {}, h("button", { class: "btn", onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        stato.replaceChildren(messaggio("Importo gli album e copio le foto: può volerci un minuto…", true));
+        try { const r = await api("album-importa", {}); await ricarica(); corpo_elenco_ridisegna(); if (r.senza_foto.length) alert("Senza foto trovate, non importati: " + r.senza_foto.join(", ")); } catch (err) { stato.replaceChildren(messaggio(err.message)); e.currentTarget.disabled = false; }
+      } }, h("span", {}, "Importa i " + daImportare + " album")))));
+  }
   if (!albums.length) {
-    nodi.push(messaggio("Qui compaiono gli album creati dal backoffice. Gli album già presenti sul sito (fatti prima) restano gestiti dal codice del sito."));
+    nodi.push(messaggio("Ancora nessun album. Crea la prima partita o importa quelli già presenti."));
     return nodi;
   }
   const anni = [...new Set(albums.map(annoDi))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : b.localeCompare(a)));
@@ -442,7 +458,7 @@ function vistaAlbum(corpo) {
         ? { squadra: squadre.value, casa: f.casa.value, trasferta: f.trasferta.value, data: f.data.value, competizione: f.competizione.value }
         : { squadra: squadre.value, titolo: f.titolo.value, anno: f.anno.value, dataTesto: f.dataTesto.value, categoria: f.categoria.value, descrizione: f.descrizione.value }) }, h("span", {}, "Salva i dati")), " ",
         h("button", { class: "btn" + (a.published ? " sec" : ""), disabled: lavoro || !a.photos.length, onclick: () => salva({ published: !a.published }, a.published ? "L’album non è più visibile sul sito." : "Album pubblicato: è visibile sul sito.") }, h("span", {}, a.published ? "Nascondi dal sito" : "Pubblica sul sito")), " ",
-        h("button", { class: "btn pericolo", onclick: async () => { if (confirm("Eliminare l’album e tutte le sue foto? Non si può annullare.")) { await api("elimina-album", { id: a.id }); vista = { nome: "elenco" }; disegna(); } } }, h("span", {}, "Elimina l’album"))));
+        !a.statico && h("button", { class: "btn pericolo", onclick: async () => { if (confirm("Eliminare l’album e tutte le sue foto? Non si può annullare.")) { await api("elimina-album", { id: a.id }); vista = { nome: "elenco" }; disegna(); } } }, h("span", {}, "Elimina l’album"))));
 
     const filesIn = h("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp" });
     const linkIn = h("input", { type: "url", placeholder: "Link con altre foto (ZIP)" });
@@ -503,8 +519,29 @@ async function vistaUtenti(corpo) {
 }
 
 // ---------- calendario e risultati ----------
+// Partite della Serie C che arrivano in automatico da FIPAV (stesso servizio usato dal sito).
+async function partiteFipav() {
+  try {
+    const r = await fetch("/api/fipav.php", { cache: "no-store" });
+    if (!r.ok) return [];
+    const raw = await r.json();
+    const FOIANO = "226262";
+    return (raw.calendar?.data?.matches || [])
+      .filter((m) => String(m.team1?.id) === FOIANO || String(m.team2?.id) === FOIANO)
+      .map((m) => ({
+        id: String(m.id), team: "c", date: m.date.split("/").reverse().join("-"), time: String(m.time || "").replace(".", ":"),
+        home: m.team1.title.trim(), away: m.team2.title.trim(), venue: m.stadium || "", round: m.day || "",
+        status: m.played ? "played" : "scheduled", score: m.played ? m["team1-setwin"] + "–" + m["team2-setwin"] : null,
+        sets: (m.pt_a || []).map((a, i) => a + "–" + m.pt_b[i]).join(", "), official: m.ris_ufficiale === "1", fipav: true,
+      }))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  } catch { return []; }
+}
+
 async function vistaCalendario(corpo) {
-  const { partite, squadre } = await api("partite");
+  const [{ partite, squadre }, fipav] = await Promise.all([api("partite"), partiteFipav()]);
+  const corretti = new Set(partite.map((g) => g.id));
+  const soloAuto = fipav.filter((g) => !corretti.has(g.id));
   const msg = h("div");
   const modifica = vista.modifica || null;
   const dataBreve = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
@@ -563,11 +600,20 @@ async function vistaCalendario(corpo) {
     h("td", {}, g.round || ""),
     h("td", {}, h("button", { class: "btn sec piccolo", onclick: () => { vista = { nome: "calendario", modifica: g }; disegna(); } }, h("span", {}, g.status === "played" ? "Modifica" : "Risultato / modifica")), " ",
       h("button", { class: "btn pericolo piccolo", onclick: async () => { if (confirm("Eliminare la partita " + g.home + " – " + g.away + "?")) { await api("partita-elimina", { id: g.id }); disegna(); } } }, h("span", {}, "Elimina"))));
+  const rigaAuto = (g) => h("tr", {},
+    h("td", {}, dataBreve(g.date) + (g.time ? " · " + g.time : "")),
+    h("td", {}, g.home + " – " + g.away),
+    h("td", {}, g.status === "played" ? g.score + (g.official ? " (ufficiale)" : "") : "Da giocare"),
+    h("td", {}, g.round || ""),
+    h("td", {}, h("button", { class: "btn sec piccolo", onclick: () => { if (confirm("Correggendo a mano questa partita smette di aggiornarsi da sola con la FIPAV. Per tornare all’automatico basta eliminare la correzione. Continuare?")) { vista = { nome: "calendario", modifica: g }; disegna(); } } }, h("span", {}, "Correggi a mano"))));
   const gruppi = Object.entries(squadre).map(([k, nome]) => {
     const l = partite.filter((g) => g.team === k);
-    if (!l.length) return null;
+    const auto = k === "c" ? soloAuto : [];
+    if (!l.length && !auto.length) return null;
     return h("div", { class: "pannello" }, h("h2", {}, nome),
-      h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data"), h("th", {}, "Partita"), h("th", {}, "Risultato"), h("th", {}, "Giornata"), h("th", {}, "")), l.map(riga)));
+      auto.length > 0 && h("p", { class: "aiuto" }, "Le partite della Serie C si aggiornano da sole con la FIPAV. Quelle in «automatica» le puoi solo correggere a mano; puoi anche aggiungerne altre (coppe, amichevoli)."),
+      h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data"), h("th", {}, "Partita"), h("th", {}, "Risultato"), h("th", {}, "Giornata"), h("th", {}, "")),
+        [...l.map((g) => ({ g, auto: false })), ...auto.map((g) => ({ g, auto: true }))].sort((x, y) => x.g.date.localeCompare(y.g.date) || (x.g.time || "").localeCompare(y.g.time || "")).map((x) => x.auto ? rigaAuto(x.g) : riga(x.g))));
   }).filter(Boolean);
 
   corpo.replaceChildren(

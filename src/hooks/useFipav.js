@@ -10,9 +10,14 @@ let manual = FIXTURES;
 let fipav = normalizeFipav(snapshot);
 
 function merge() {
+  // una partita corretta a mano nel backoffice (stesso id) sostituisce quella automatica della FIPAV
+  const ids = new Set(manual.map((fixture) => String(fixture.id)));
   return {
     ...fipav,
-    fixtures: [...fipav.fixtures, ...withLogos(manual)].sort(
+    fixtures: [
+      ...fipav.fixtures.filter((fixture) => !ids.has(String(fixture.id))),
+      ...withLogos(manual),
+    ].sort(
       (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
     ),
   };

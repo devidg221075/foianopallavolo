@@ -4,7 +4,7 @@ DirectoryIndex index.php
 <FilesMatch "^(lib|lavoro|worker|contenuti)\.php$">
   Require all denied
 </FilesMatch>
-<FilesMatch "^(partite-iniziali|schema-contenuti)\.json$">
+<FilesMatch "^(partite-iniziali|schema-contenuti|album-esistenti)\.json$">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

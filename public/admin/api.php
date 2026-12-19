@@ -181,7 +181,56 @@ switch ($azione) {
         $arch = leggi_archivio();
         $lista = array_map('album_pubblico', $arch['albums']);
         usort($lista, fn($a, $b) => strcmp($b['matchDate'] ?? $b['created'] ?? '', $a['matchDate'] ?? $a['created'] ?? ''));
-        rispondi(['album' => $lista]);
+        $presenti = array_column($arch['albums'], 'id');
+        $esistenti = leggi_json(ADMIN_DIR . '/album-esistenti.json', ['albums' => []])['albums'];
+        $mancanti = count(array_filter($esistenti, fn($x) => !in_array($x['id'], $presenti, true)));
+        rispondi(['album' => $lista, 'da_importare' => $mancanti]);
+
+    case 'album-importa': {
+        // Porta nel backoffice gli album già presenti nel sito: copia le foto in assets/galleria-extra e li rende gestibili.
+        @set_time_limit(300);
+        $esistenti = leggi_json(ADMIN_DIR . '/album-esistenti.json', ['albums' => []])['albums'];
+        $importati = 0;
+        $senzaFoto = [];
+        modifica_archivio(function (&$arch) use ($esistenti, &$importati, &$senzaFoto) {
+            $presenti = array_column($arch['albums'], 'id');
+            foreach ($esistenti as $e) {
+                if (in_array($e['id'], $presenti, true) || !preg_match('/^[a-z0-9-]{1,80}$/', $e['id'])) {
+                    continue;
+                }
+                $da = SITE_ROOT . '/assets/galleria/' . $e['id'];
+                $a = FOTO_DIR . '/' . $e['id'];
+                if (!is_dir($a)) {
+                    @mkdir($a, 0755, true);
+                }
+                $foto = [];
+                foreach ($e['photos'] as $p) {
+                    $f = preg_replace('/[^0-9A-Za-z_-]/', '', (string)$p['file']);
+                    if (is_file($da . '/' . $f . '.webp') && copy($da . '/' . $f . '.webp', $a . '/' . $f . '.webp')) {
+                        if (is_file($da . '/' . $f . '-t.webp')) {
+                            copy($da . '/' . $f . '-t.webp', $a . '/' . $f . '-t.webp');
+                        }
+                        $foto[] = ['file' => $f, 'width' => (int)$p['width'], 'height' => (int)$p['height'], 'alt' => (string)($p['alt'] ?? '')];
+                    }
+                }
+                if (!$foto) {
+                    $senzaFoto[] = $e['id'];
+                    continue;
+                }
+                $e['photos'] = $foto;
+                $e += ['status' => 'ready', 'step' => 'Pronto', 'progress' => 100, 'published' => true, 'statico' => true, 'job' => null, 'created' => date('c')];
+                $e['status'] = 'ready';
+                $e['published'] = true;
+                $e['statico'] = true;
+                $e['created'] = date('c');
+                $arch['albums'][] = $e;
+                $importati++;
+            }
+        });
+        pubblica_elenco();
+        registra_attivita('Album già presenti importati', $importati . ' album');
+        rispondi(['ok' => true, 'importati' => $importati, 'senza_foto' => $senzaFoto]);
+    }
 
     case 'ultimo':
         $v = elenco_attivita(1);
@@ -417,6 +466,11 @@ switch ($azione) {
         $id = $testo('id', 80);
         if (!preg_match('/^[a-z0-9-]{1,80}$/', $id)) {
             errore('Identificativo non valido.');
+        }
+        foreach (leggi_archivio()['albums'] as $x) {
+            if ($x['id'] === $id && !empty($x['statico'])) {
+                errore('Questo album era già nel sito: non si elimina, si nasconde con «Rendi invisibile».');
+            }
         }
         modifica_archivio(function (&$arch) use ($id) {
             $arch['albums'] = array_values(array_filter($arch['albums'], fn($a) => $a['id'] !== $id));

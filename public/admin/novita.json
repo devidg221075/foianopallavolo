@@ -1,6 +1,15 @@
 {
-  "versione": "2.2.0",
+  "versione": "2.3.0",
   "voci": [
+    {
+      "versione": "2.3.0",
+      "data": "2026-12-19",
+      "titolo": "Importazione di album e partite già presenti",
+      "dettagli": [
+        "Album e partite: pulsante «Importa gli album già presenti sul sito», per gestirli dal backoffice (copertina, anno, squadra, nascondere, aggiungere foto).",
+        "Partite e risultati: la Serie C automatica da FIPAV compare nell'elenco; ogni gara si può correggere a mano e si può tornare all'automatico eliminando la correzione."
+      ]
+    },
     {
       "versione": "2.2.0",
       "data": "2026-12-19",
