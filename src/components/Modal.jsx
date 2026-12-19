@@ -184,30 +184,12 @@ Interesse: ${contactInterest}`;
               <br />
               La nostra squadra.
             </h2>
-            <p>
-              Scopri gli spazi sulle divise e le opportunità di sponsorizzazione
-              di Foiano Pallavolo.
-            </p>
-            <div className="sponsor-tiers">
-              {[200, 300, 350, 500, 1e3].map((item) => (
-                <span key={item}>€ {item.toLocaleString("it-IT")}</span>
-              ))}
-            </div>
-            <span className="small-note">
-              Fasce previste dal materiale della società. Importi IVA esclusa.
-            </span>
-            <div className="history-callout">
-              <strong>Pacchetto visibilità · + € 50</strong>
-              <br />
-              Maglia da gioco, post social dedicato e pubblicità sul TV
-              segnapunti. Condizioni e disponibilità da confermare con la
-              società.
-            </div>
+            <p>Vuoi diventare nostro sponsor? Contattaci!</p>
             <button
               className="button primary"
-              onClick={() => openContact("Richiesta pacchetto sponsor")}
+              onClick={() => openContact("Richiesta informazioni sponsor")}
             >
-              Richiedi il pacchetto <ArrowUpRightIcon />
+              Contattaci <ArrowUpRightIcon />
             </button>
           </div>
         ) : (

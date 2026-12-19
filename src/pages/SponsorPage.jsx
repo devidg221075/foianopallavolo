@@ -64,32 +64,17 @@ export function SponsorPage({ openContact }) {
       <section className="sc-package">
         <div className="teams-wrap">
           <div className="teams-kicker">OPPORTUNITÀ DI COLLABORAZIONE</div>
-          <h2>Il tuo sostegno. La nostra squadra.</h2>
+          <h2>Vuoi diventare nostro sponsor? Contattaci!</h2>
           <p>
-            Le fasce riportate nel materiale della società partono da € 200.
-            Importi IVA esclusa; condizioni, disponibilità e contenuti sono da
-            confermare con la società.
+            Raccontaci la tua attività: costruiamo insieme la collaborazione più
+            adatta a te e alla squadra.
           </p>
-          <div className="sc-tiers">
-            {[200, 300, 350, 500, 1e3].map((item) => (
-              <div key={item}>
-                <span>FASCIA SPONSOR</span>
-                <strong>€ {item.toLocaleString("it-IT")}</strong>
-                <small>IVA esclusa · da confermare</small>
-              </div>
-            ))}
-          </div>
           <div className="sc-package-note">
-            <strong>Pacchetto visibilità · + € 50</strong>
-            <p>
-              Maglia da gioco, post social dedicato e pubblicità sul TV
-              segnapunti: dettagli e disponibilità da verificare con il club.
-            </p>
             <button
               className="text-link"
-              onClick={() => openContact("Richiesta pacchetto sponsor")}
+              onClick={() => openContact("Richiesta informazioni sponsor")}
             >
-              Richiedi informazioni <ArrowUpRightIcon />
+              Contattaci <ArrowUpRightIcon />
             </button>
           </div>
         </div>
