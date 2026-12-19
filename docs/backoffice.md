@@ -35,3 +35,10 @@ Lo ZIP del sito non contiene `admin/dati/`, `galleria-dati/` e `assets/galleria-
 
 ## Sicurezza
 Password con almeno 12 caratteri; dopo 6 tentativi sbagliati si aspetta 15 minuti; ogni azione richiede una chiave di sessione (CSRF); la cartella `admin/dati/` è chiusa dal web (`.htaccess`); `/admin/` non è indicizzato dai motori di ricerca.
+
+
+## Menu, registro attività e novità del sito
+- Il menu a sinistra (in alto su telefono) raggruppa le sezioni: Galleria fotografica, Calendario e risultati (in arrivo) e Amministrazione.
+- In fondo a ogni pagina c'è l'**ultimo intervento** (chi, quando, cosa). Il **Registro attività** elenca le ultime 300 azioni.
+- **Novità del sito**: il file `admin/novita.json` elenca le versioni. Ad ogni caricamento manuale dello ZIP, aggiungi in testa una voce e aumenta `versione`: al primo accesso il backoffice scrive nel registro "Nuova versione del sito caricata" a nome dell'Amministratore del sito.
+- Prompt pronto per la chat di Claude nel browser su cPanel: `docs/prompt-cpanel-claude.md`.

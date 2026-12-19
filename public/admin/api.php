@@ -65,8 +65,12 @@ if ($azione === 'sessione') {
     if (!utenti()) {
         codice_installazione(); // crea subito il file con il codice, così si può leggere da cPanel
     }
+    if ($u) {
+        controlla_nuova_versione();
+    }
     rispondi([
         'csrf' => $_SESSION['csrf'],
+        'versione' => novita_sito()['versione'] ?? '',
         'installato' => count(utenti()) > 0,
         'utente' => $u ? ['email' => $u['email'], 'nome' => $u['nome']] : null,
         'categorie' => CATEGORIE,
@@ -116,6 +120,7 @@ if ($azione === 'accedi') {
     session_regenerate_id(true);
     $_SESSION['utente'] = $email;
     $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    registra_attivita('Accesso', '', $trovato['nome']);
     rispondi(['ok' => true]);
 }
 if ($azione === 'esci') {
@@ -136,6 +141,16 @@ switch ($azione) {
         $lista = array_map('album_pubblico', $arch['albums']);
         usort($lista, fn($a, $b) => strcmp($b['matchDate'] ?? $b['created'] ?? '', $a['matchDate'] ?? $a['created'] ?? ''));
         rispondi(['album' => $lista]);
+
+    case 'ultimo':
+        $v = elenco_attivita(1);
+        rispondi(['ultimo' => $v[0] ?? null, 'versione' => novita_sito()['versione'] ?? '']);
+
+    case 'attivita':
+        rispondi(['voci' => elenco_attivita(300)]);
+
+    case 'novita':
+        rispondi(novita_sito());
 
     case 'diagnostica':
         rispondi(diagnostica());
@@ -190,6 +205,7 @@ switch ($azione) {
             array_unshift($arch['albums'], $nuovo);
             return $id;
         });
+        registra_attivita('Album creato', $nuovo['title'] . ($conLink ? ' (importazione da link)' : ''));
         if ($conLink) {
             avvia_lavoro($id);
         }
@@ -218,6 +234,7 @@ switch ($azione) {
         if (!$ok) {
             errore('Album non trovato o già in elaborazione.');
         }
+        registra_attivita('Foto aggiunte da link', $id);
         avvia_lavoro($id);
         rispondi(['ok' => true]);
     }
@@ -267,6 +284,7 @@ switch ($azione) {
             errore('Album non trovato.');
         }
         pubblica_elenco();
+        registra_attivita(isset($in['published']) ? ($in['published'] ? 'Album pubblicato' : 'Album nascosto') : (isset($in['cover']) && count($in) <= 2 ? 'Copertina cambiata' : 'Album modificato'), $id);
         rispondi(['ok' => true]);
     }
 
@@ -314,6 +332,7 @@ switch ($azione) {
             errore('Album non trovato.');
         }
         pubblica_elenco();
+        registra_attivita('Foto caricate dal computer', $id . ': ' . $risultati['aggiunte'] . ' foto');
         rispondi(['ok' => true] + $risultati);
     }
 
@@ -335,6 +354,7 @@ switch ($azione) {
             }
         });
         pubblica_elenco();
+        registra_attivita('Foto eliminata', $id . ' · foto ' . $file);
         rispondi(['ok' => true]);
     }
 
@@ -348,6 +368,7 @@ switch ($azione) {
         });
         rimuovi_cartella(FOTO_DIR . '/' . $id);
         pubblica_elenco();
+        registra_attivita('Album eliminato', $id);
         rispondi(['ok' => true]);
     }
 
@@ -371,6 +392,7 @@ switch ($azione) {
         }
         $lista[] = ['email' => $email, 'nome' => $testo('nome', 100), 'hash' => password_hash($pw, PASSWORD_DEFAULT), 'creato' => date('c')];
         salva_utenti($lista);
+        registra_attivita('Utente aggiunto', $testo('nome', 100));
         rispondi(['ok' => true]);
     }
 
@@ -380,6 +402,7 @@ switch ($azione) {
             errore('Non puoi eliminare il tuo stesso utente.');
         }
         salva_utenti(array_filter(utenti(), fn($u) => $u['email'] !== $email));
+        registra_attivita('Utente eliminato', $email);
         rispondi(['ok' => true]);
     }
 
@@ -395,6 +418,7 @@ switch ($azione) {
             }
         }
         salva_utenti($lista);
+        registra_attivita('Password cambiata');
         rispondi(['ok' => true]);
     }
 }

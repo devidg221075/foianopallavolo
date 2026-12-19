@@ -102,25 +102,71 @@ function schermataAccesso() {
     msg, form));
 }
 
-// ---------- struttura ----------
+// ---------- struttura: menu laterale + piè di pagina con l'ultimo intervento ----------
+const VOCI_MENU = [
+  { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
+  { gruppo: "Calendario e risultati", voci: [["calendario", "Calendario e risultati", true]] },
+  { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
+];
+
+function vaiA(chiave) {
+  if (chiave === "nuovo-partita") vista = { nome: "nuovo", tipo: "partita" };
+  else if (chiave === "nuovo-album") vista = { nome: "nuovo", tipo: "album" };
+  else vista = { nome: chiave };
+  disegna();
+}
+
+function chiaveVista() {
+  if (vista.nome === "nuovo") return vista.tipo === "partita" ? "nuovo-partita" : "nuovo-album";
+  if (vista.nome === "album") return "elenco";
+  return vista.nome;
+}
+
+function menu() {
+  const attiva = chiaveVista();
+  return h("nav", { class: "menu", "aria-label": "Sezioni del backoffice" },
+    VOCI_MENU.map((g) => h("div", { class: "gruppo" }, h("p", {}, g.gruppo),
+      g.voci.map(([k, etichetta, presto]) => presto
+        ? h("span", { class: "voce presto" }, etichetta, h("small", {}, "in arrivo"))
+        : h("button", { class: "voce" + (attiva === k ? " attiva" : ""), "aria-current": attiva === k ? "page" : false, onclick: () => vaiA(k) }, etichetta)))));
+}
+
 function barra() {
-  return h("header", { class: "barra" }, logo(), h("h1", {}, "Backoffice galleria"), h("span", { class: "spazio" }),
-    h("button", { class: "link", onclick: () => { vista = { nome: "elenco" }; disegna(); } }, "Album"),
-    h("button", { class: "link", onclick: () => { vista = { nome: "utenti" }; disegna(); } }, "Utenti"),
-    h("button", { class: "link", onclick: () => { vista = { nome: "server" }; disegna(); } }, "Server"),
-    h("button", { class: "link", onclick: async () => { await api("esci", {}); sessione.utente = null; disegna(); } }, "Esci (" + sessione.utente.nome + ")"));
+  return h("header", { class: "barra" }, logo(), h("h1", {}, "Backoffice"), h("span", { class: "spazio" }),
+    h("span", { class: "utente" }, sessione.utente.nome),
+    h("button", { class: "link", onclick: async () => { await api("esci", {}); sessione.utente = null; disegna(); } }, "Esci"));
+}
+
+function quando(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("it-IT") + " alle " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+
+function pieDiPagina() {
+  const el = h("footer", { class: "pie" }, h("span", {}, "Ultimo intervento: …"));
+  api("ultimo").then((r) => {
+    el.replaceChildren(
+      h("span", {}, r.ultimo ? ["Ultimo intervento: ", h("strong", {}, r.ultimo.chi), " · " + quando(r.ultimo.quando) + " · " + r.ultimo.azione + (r.ultimo.dettaglio ? " (" + r.ultimo.dettaglio + ")" : "")] : "Nessun intervento registrato."),
+      h("span", { class: "dx" }, h("button", { class: "link", onclick: () => vaiA("attivita") }, "Registro attività"), " · ", h("button", { class: "link", onclick: () => vaiA("novita") }, "Novità" + (r.versione ? " · versione " + r.versione : ""))));
+  }).catch(() => {});
+  return el;
 }
 
 function disegna() {
   clearTimeout(timer);
   if (!sessione || !sessione.utente) return schermataAccesso();
   const corpo = h("main");
-  mostra([barra(), corpo]);
+  mostra([barra(), h("div", { class: "struttura" }, menu(), h("div", { class: "contenuto" }, corpo, pieDiPagina()))]);
   if (vista.nome === "elenco") return vistaElenco(corpo);
   if (vista.nome === "nuovo") return vistaNuovo(corpo);
   if (vista.nome === "album") return vistaAlbum(corpo);
   if (vista.nome === "utenti") return vistaUtenti(corpo);
   if (vista.nome === "server") return vistaServer(corpo);
+  if (vista.nome === "attivita") return vistaAttivita(corpo);
+  if (vista.nome === "novita") return vistaNovita(corpo);
+  vista = { nome: "elenco" };
+  vistaElenco(corpo);
 }
 
 async function ricarica() {
@@ -381,6 +427,22 @@ async function vistaUtenti(corpo) {
         } }, h("span", {}, "Cambia password")))));
   };
   disegnaLista();
+}
+
+// ---------- registro attività e novità ----------
+async function vistaAttivita(corpo) {
+  const { voci } = await api("attivita");
+  corpo.replaceChildren(h("div", { class: "pannello" }, h("h2", {}, "Registro attività"),
+    h("p", { class: "aiuto" }, "Chi ha fatto cosa e quando, dal backoffice e dai caricamenti manuali del sito. Le ultime 300 voci."),
+    voci.length ? h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data e ora"), h("th", {}, "Chi"), h("th", {}, "Cosa"), h("th", {}, "Dettaglio")),
+      voci.map((x) => h("tr", {}, h("td", {}, quando(x.quando)), h("td", {}, x.chi), h("td", {}, x.azione), h("td", {}, x.dettaglio)))) : h("p", {}, "Ancora nessuna attività.")));
+}
+
+async function vistaNovita(corpo) {
+  const n = await api("novita");
+  corpo.replaceChildren(h("div", { class: "pannello" }, h("h2", {}, "Novità del sito" + (n.versione ? " · versione " + n.versione : "")),
+    h("p", { class: "aiuto" }, "Le modifiche più grandi, caricate a mano dall’amministratore con un nuovo file del sito."),
+    n.voci.map((x) => h("div", { class: "novita" }, h("h3", {}, x.versione + " · " + (x.data ? dataIt(x.data) : "") + " — " + x.titolo), h("ul", {}, (x.dettagli || []).map((d) => h("li", {}, d)))))));
 }
 
 // ---------- controllo del server ----------

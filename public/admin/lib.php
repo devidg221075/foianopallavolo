@@ -305,3 +305,51 @@ function diagnostica(): array
         'spazio_libero_gb' => $liberi === false ? null : round($liberi / 1073741824, 1),
     ];
 }
+
+// ---------- registro delle attività e novità del sito ----------
+// attivita.json: chi ha fatto cosa e quando (ultime 3000 voci). novita.json: versioni del sito caricate a mano
+// (lo ZIP del sito contiene sempre la propria copia di novita.json, che compare nel registro "Novità del sito").
+function registra_attivita(string $azione, string $dettaglio = '', ?string $chi = null): void
+{
+    assicura_cartelle();
+    if ($chi === null) {
+        $u = utente_corrente();
+        $chi = $u ? $u['nome'] : 'Sistema';
+    }
+    $lock = fopen(DATI . '/attivita.lock', 'c');
+    flock($lock, LOCK_EX);
+    $f = leggi_json(DATI . '/attivita.json', ['voci' => []]);
+    array_unshift($f['voci'], ['quando' => date('c'), 'chi' => $chi, 'azione' => $azione, 'dettaglio' => mb_substr($dettaglio, 0, 300)]);
+    $f['voci'] = array_slice($f['voci'], 0, 3000);
+    scrivi_json(DATI . '/attivita.json', $f);
+    flock($lock, LOCK_UN);
+    fclose($lock);
+}
+
+function elenco_attivita(int $max = 200): array
+{
+    return array_slice(leggi_json(DATI . '/attivita.json', ['voci' => []])['voci'], 0, $max);
+}
+
+function novita_sito(): array
+{
+    return leggi_json(ADMIN_DIR . '/novita.json', ['versione' => '', 'voci' => []]);
+}
+
+// Se è stata caricata a mano una versione nuova del sito (novita.json cambiata), lo scrive nel registro.
+function controlla_nuova_versione(): void
+{
+    $n = novita_sito();
+    $attuale = (string)($n['versione'] ?? '');
+    if ($attuale === '') {
+        return;
+    }
+    assicura_cartelle();
+    $file = DATI . '/versione.txt';
+    $vista = is_file($file) ? trim((string)file_get_contents($file)) : '';
+    if ($vista !== $attuale) {
+        $prima = $n['voci'][0] ?? [];
+        registra_attivita($vista === '' ? 'Backoffice installato' : 'Nuova versione del sito caricata', 'Versione ' . $attuale . (isset($prima['titolo']) ? ' — ' . $prima['titolo'] : ''), 'Amministratore del sito (caricamento file)');
+        file_put_contents($file, $attuale . "\n");
+    }
+}

@@ -64,3 +64,24 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .tabella th,.tabella td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 .diag td:last-child{font-weight:600}
 .diag .no{color:#a00}.diag .si{color:var(--ok)}
+
+/* menu laterale e piè di pagina */
+.barra .utente{font-weight:600;opacity:.95}
+.struttura{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 74px)}
+.menu{background:#fff;border-right:1px solid var(--line);padding:22px 14px}
+.menu .gruppo{margin-bottom:22px}
+.menu .gruppo>p{font-family:Poppins,sans-serif;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--red);margin:0 0 8px 10px}
+.menu .voce{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;padding:9px 10px;cursor:pointer;font-weight:600;font-size:14px}
+.menu button.voce:hover{background:var(--pale)}
+.menu .voce.attiva{border-left-color:var(--red);background:var(--pale);color:var(--deep)}
+.menu .voce.presto{color:#9a9aa1;cursor:default;font-weight:500}
+.menu .voce small{font-size:11px;background:#eee;padding:2px 6px}
+.contenuto{display:flex;flex-direction:column;min-width:0}
+.contenuto main{flex:1;width:100%}
+.pie{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;padding:14px 28px;border-top:1px solid var(--line);background:#fff;font-size:13px;color:var(--muted)}
+.pie strong{color:var(--ink)}
+.pie button.link{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.novita{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.novita h3{font-size:16px}
+.novita ul{margin:8px 0 0;padding-left:20px}
+@media(max-width:800px){.struttura{grid-template-columns:1fr}.menu{display:flex;overflow-x:auto;gap:18px;padding:10px;border-right:0;border-bottom:1px solid var(--line)}.menu .gruppo{margin:0;display:flex;align-items:center;gap:4px;flex-shrink:0}.menu .gruppo>p{display:none}.menu .voce{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.menu .voce.attiva{border-bottom-color:var(--red)}.pie{padding:12px 16px}}
