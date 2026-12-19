@@ -105,18 +105,20 @@ function schermataAccesso() {
 // ---------- struttura: menu laterale + piè di pagina con l'ultimo intervento ----------
 const VOCI_MENU = [
   { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
-  { gruppo: "Calendario e risultati", voci: [["calendario", "Calendario e risultati", true]] },
+  { gruppo: "Calendario e risultati", voci: [["calendario", "Partite e risultati"], ["calendario-nuova", "+ Nuova partita da giocare"]] },
   { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
 ];
 
 function vaiA(chiave) {
   if (chiave === "nuovo-partita") vista = { nome: "nuovo", tipo: "partita" };
   else if (chiave === "nuovo-album") vista = { nome: "nuovo", tipo: "album" };
+  else if (chiave === "calendario-nuova") vista = { nome: "calendario", modifica: {} };
   else vista = { nome: chiave };
   disegna();
 }
 
 function chiaveVista() {
+  if (vista.nome === "calendario") return vista.modifica && !vista.modifica.id ? "calendario-nuova" : "calendario";
   if (vista.nome === "nuovo") return vista.tipo === "partita" ? "nuovo-partita" : "nuovo-album";
   if (vista.nome === "album") return "elenco";
   return vista.nome;
@@ -164,6 +166,7 @@ function disegna() {
   if (vista.nome === "utenti") return vistaUtenti(corpo);
   if (vista.nome === "server") return vistaServer(corpo);
   if (vista.nome === "attivita") return vistaAttivita(corpo);
+  if (vista.nome === "calendario") return vistaCalendario(corpo);
   if (vista.nome === "novita") return vistaNovita(corpo);
   vista = { nome: "elenco" };
   vistaElenco(corpo);
@@ -427,6 +430,81 @@ async function vistaUtenti(corpo) {
         } }, h("span", {}, "Cambia password")))));
   };
   disegnaLista();
+}
+
+// ---------- calendario e risultati ----------
+async function vistaCalendario(corpo) {
+  const { partite, squadre } = await api("partite");
+  const msg = h("div");
+  const modifica = vista.modifica || null;
+  const dataBreve = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
+
+  // ---- modulo (nuova o modifica) ----
+  let form = null;
+  if (modifica) {
+    const g = modifica;
+    const sc = (g.score || "").split("–");
+    const el = {};
+    const campo = (k, et, x, aiuto) => { el[k] = x; return h("div", {}, h("label", { for: "g-" + k }, et), x, aiuto && h("p", { class: "aiuto" }, aiuto)); };
+    const inp = (tipo, extra) => h("input", Object.assign({ type: tipo }, extra));
+    const lista = h("datalist", { id: "g-squadre" }, [...new Set(partite.flatMap((x) => [x.home, x.away]).concat(["Foiano Pallavolo"]))].map((n) => h("option", { value: n })));
+    const giocata = h("input", { type: "checkbox", id: "g-giocata" });
+    giocata.checked = g.status === "played";
+    const uff = h("input", { type: "checkbox", id: "g-uff" });
+    uff.checked = !!g.official;
+    const blocco = h("div", { class: "griglia2" },
+      campo("sc1", "Set vinti dalla squadra di casa", inp("number", { id: "g-sc1", min: 0, max: 5, value: sc[0] || "" })),
+      campo("sc2", "Set vinti dalla squadra ospite", inp("number", { id: "g-sc2", min: 0, max: 5, value: sc[1] || "" })),
+      campo("sets", "Parziali dei set (facoltativi)", inp("text", { id: "g-sets", value: g.sets || "", placeholder: "25-20, 22-25, 25-18, 25-15" })),
+      h("div", {}, h("label", { for: "g-uff" }, "Risultato ufficiale"), h("div", {}, uff, " omologato dalla federazione")));
+    const mostraRis = () => { blocco.style.display = giocata.checked ? "" : "none"; };
+    giocata.addEventListener("change", mostraRis);
+    form = h("form", { class: "pannello", onsubmit: async (e) => {
+      e.preventDefault();
+      try {
+        await api("partita-salva", { id: g.id || "", team: el.team.value, date: el.date.value, time: el.time.value, home: el.home.value, away: el.away.value, venue: el.venue.value, round: el.round.value, played: giocata.checked, setHome: el.sc1.value, setAway: el.sc2.value, sets: el.sets.value, official: uff.checked });
+        vista = { nome: "calendario" };
+        disegna();
+      } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+    } },
+    h("h2", {}, g.id ? "Modifica partita" : "Nuova partita"),
+    h("div", { class: "griglia2" },
+      campo("team", "Squadra del club", h("select", { id: "g-team" }, Object.entries(squadre).map(([k, v]) => { const o = h("option", { value: k }, v); if ((g.team || "f") === k) o.selected = true; return o; }))),
+      campo("round", "Giornata (facoltativa)", inp("text", { id: "g-round", value: g.round || "", placeholder: "Giornata 9" })),
+      campo("home", "Squadra di casa", inp("text", { id: "g-home", required: true, list: "g-squadre", value: g.home || "" })),
+      campo("away", "Squadra ospite", inp("text", { id: "g-away", required: true, list: "g-squadre", value: g.away || "" })),
+      campo("date", "Data", inp("date", { id: "g-date", required: true, value: g.date || "" })),
+      campo("time", "Orario (facoltativo)", inp("time", { id: "g-time", value: g.time || "" })),
+      campo("venue", "Palestra / indirizzo (facoltativo)", inp("text", { id: "g-venue", value: g.venue || "" }))),
+    lista,
+    h("p", {}, giocata, " ", h("label", { for: "g-giocata", style: "display:inline" }, "La partita è già stata giocata: inserisco il risultato")),
+    blocco,
+    msg,
+    h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, "Salva")), " ",
+      h("button", { class: "btn sec", type: "button", onclick: () => { vista = { nome: "calendario" }; disegna(); } }, h("span", {}, "Annulla"))));
+    mostraRis();
+  }
+
+  // ---- elenco per squadra ----
+  const riga = (g) => h("tr", {},
+    h("td", {}, dataBreve(g.date) + (g.time ? " · " + g.time : "")),
+    h("td", {}, g.home + " – " + g.away),
+    h("td", {}, g.status === "played" ? g.score + (g.official ? " (ufficiale)" : "") : "Da giocare"),
+    h("td", {}, g.round || ""),
+    h("td", {}, h("button", { class: "btn sec piccolo", onclick: () => { vista = { nome: "calendario", modifica: g }; disegna(); } }, h("span", {}, g.status === "played" ? "Modifica" : "Risultato / modifica")), " ",
+      h("button", { class: "btn pericolo piccolo", onclick: async () => { if (confirm("Eliminare la partita " + g.home + " – " + g.away + "?")) { await api("partita-elimina", { id: g.id }); disegna(); } } }, h("span", {}, "Elimina"))));
+  const gruppi = Object.entries(squadre).map(([k, nome]) => {
+    const l = partite.filter((g) => g.team === k);
+    if (!l.length) return null;
+    return h("div", { class: "pannello" }, h("h2", {}, nome),
+      h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data"), h("th", {}, "Partita"), h("th", {}, "Risultato"), h("th", {}, "Giornata"), h("th", {}, "")), l.map(riga)));
+  }).filter(Boolean);
+
+  corpo.replaceChildren(
+    h("div", { class: "pannello" }, h("h2", {}, "Partite e risultati"),
+      h("p", { class: "aiuto" }, "Qui inserisci a mano le partite delle squadre senza collegamento automatico con la FIPAV (Prima Divisione femminile, giovanili, minivolley…). Compaiono sul sito nelle stesse pagine delle partite automatiche della Serie C, e si aggiornano subito. Il risultato si inserisce dopo la gara con «Risultato / modifica»."),
+      !modifica && h("p", {}, h("button", { class: "btn", onclick: () => { vista = { nome: "calendario", modifica: {} }; disegna(); } }, h("span", {}, "+ Nuova partita")))),
+    form || "", ...(gruppi.length ? gruppi : [h("div", { class: "pannello" }, h("p", {}, "Ancora nessuna partita inserita."))]));
 }
 
 // ---------- registro attività e novità ----------

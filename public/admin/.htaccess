@@ -4,6 +4,9 @@ DirectoryIndex index.php
 <FilesMatch "^(lib|lavoro|worker)\.php$">
   Require all denied
 </FilesMatch>
+<Files "partite-iniziali.json">
+  Require all denied
+</Files>
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
 </IfModule>

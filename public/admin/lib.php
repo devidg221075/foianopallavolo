@@ -12,6 +12,7 @@ define('SITE_ROOT', dirname(__DIR__));
 define('DATI', ADMIN_DIR . '/dati');
 define('PUBLIC_JSON_DIR', SITE_ROOT . '/galleria-dati');
 define('FOTO_DIR', SITE_ROOT . '/assets/galleria-extra');
+define('CALENDARIO_DIR', SITE_ROOT . '/calendario-dati');
 define('SITE_URL', 'https://www.foianopallavolo.it');
 
 const CATEGORIE = [
@@ -34,7 +35,7 @@ const SQUADRE = [
 
 function assicura_cartelle(): void
 {
-    foreach ([DATI, DATI . '/tmp', PUBLIC_JSON_DIR, FOTO_DIR] as $d) {
+    foreach ([DATI, DATI . '/tmp', PUBLIC_JSON_DIR, FOTO_DIR, CALENDARIO_DIR] as $d) {
         if (!is_dir($d)) {
             @mkdir($d, 0755, true);
         }
@@ -352,4 +353,43 @@ function controlla_nuova_versione(): void
         registra_attivita($vista === '' ? 'Backoffice installato' : 'Nuova versione del sito caricata', 'Versione ' . $attuale . (isset($prima['titolo']) ? ' — ' . $prima['titolo'] : ''), 'Amministratore del sito (caricamento file)');
         file_put_contents($file, $attuale . "\n");
     }
+}
+
+
+// ---------- calendario e risultati inseriti a mano ----------
+// Squadre del sito a cui si riferiscono le partite (stesso id usato dalle pagine pubbliche).
+const SQUADRE_GARE = [
+    'c' => 'Serie C maschile',
+    'f' => 'Prima Divisione femminile',
+    'gm' => 'Giovanili maschili',
+    'gf' => 'Giovanili femminili',
+    'mini' => 'Minivolley',
+];
+
+function leggi_partite(): array
+{
+    $file = DATI . '/partite.json';
+    if (!is_file($file)) {
+        // Prima volta: parte dalle gare già presenti nel sito (file partite-iniziali.json).
+        $iniziali = leggi_json(ADMIN_DIR . '/partite-iniziali.json', []);
+        scrivi_json($file, ['partite' => $iniziali]);
+    }
+    $d = leggi_json($file, ['partite' => []]);
+    return $d['partite'] ?? [];
+}
+
+function modifica_partite(callable $fn)
+{
+    assicura_cartelle();
+    $lock = fopen(DATI . '/partite.lock', 'c');
+    flock($lock, LOCK_EX);
+    $lista = leggi_partite();
+    $ris = $fn($lista);
+    usort($lista, fn($a, $b) => [$a['date'], $a['time'] ?? ''] <=> [$b['date'], $b['time'] ?? '']);
+    scrivi_json(DATI . '/partite.json', ['partite' => array_values($lista)]);
+    scrivi_json(CALENDARIO_DIR . '/partite.json', ['updated' => date('c'), 'partite' => array_values($lista)]);
+    @chmod(CALENDARIO_DIR . '/partite.json', 0644);
+    flock($lock, LOCK_UN);
+    fclose($lock);
+    return $ris;
 }

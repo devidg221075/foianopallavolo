@@ -172,7 +172,7 @@ export function nextFixture(fixtures, teamId = "c") {
   );
 }
 
-const isFoianoHome = (fixture) => fixture.home.includes("FOIANO");
+const isFoianoHome = (fixture) => /foiano/i.test(fixture.home);
 
 // Esito dal punto di vista di Foiano: "won", "lost", "scheduled" o "pending".
 export function outcome(fixture) {

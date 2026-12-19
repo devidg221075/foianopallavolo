@@ -372,6 +372,84 @@ switch ($azione) {
         rispondi(['ok' => true]);
     }
 
+    case 'partite':
+        rispondi(['partite' => leggi_partite(), 'squadre' => SQUADRE_GARE]);
+
+    case 'partita-salva': {
+        $id = $testo('id', 60);
+        $team = $testo('team', 10);
+        $data = $testo('date', 10);
+        $ora = $testo('time', 5);
+        $casa = $testo('home', 120);
+        $osp = $testo('away', 120);
+        if (!isset(SQUADRE_GARE[$team])) {
+            errore('Scegli la squadra.');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) || !checkdate((int)substr($data, 5, 2), (int)substr($data, 8, 2), (int)substr($data, 0, 4))) {
+            errore('Data non valida.');
+        }
+        if ($ora !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $ora)) {
+            errore('Orario non valido (esempio 21:00).');
+        }
+        if ($casa === '' || $osp === '') {
+            errore('Indica la squadra di casa e quella ospite.');
+        }
+        $giocata = !empty($in['played']);
+        $sc = [(int)($in['setHome'] ?? 0), (int)($in['setAway'] ?? 0)];
+        $parziali = [];
+        if ($giocata) {
+            if ($sc[0] < 0 || $sc[1] < 0 || $sc[0] > 5 || $sc[1] > 5 || $sc[0] === $sc[1]) {
+                errore('Risultato in set non valido (es. 3 e 1).');
+            }
+            foreach (preg_split('/[,;\n]+/', $testo('sets', 200)) as $p) {
+                if (preg_match('/^\s*(\d{1,2})\s*[-–]\s*(\d{1,2})\s*$/', $p, $m)) {
+                    $parziali[] = $m[1] . '–' . $m[2];
+                }
+            }
+        }
+        $gara = [
+            'id' => $id !== '' && preg_match('/^[A-Za-z0-9._-]{1,60}$/', $id) ? $id : 'm-' . date('ymdHis') . '-' . substr(bin2hex(random_bytes(2)), 0, 4),
+            'team' => $team,
+            'date' => $data,
+            'time' => $ora,
+            'home' => $casa,
+            'away' => $osp,
+            'venue' => $testo('venue', 200),
+            'round' => $testo('round', 60),
+            'status' => $giocata ? 'played' : 'scheduled',
+            'score' => $giocata ? $sc[0] . '–' . $sc[1] : null,
+            'sets' => implode(', ', $parziali),
+            'official' => $giocata && !empty($in['official']),
+        ];
+        $nuova = modifica_partite(function (&$lista) use ($gara) {
+            foreach ($lista as $i => $g) {
+                if ($g['id'] === $gara['id']) {
+                    $lista[$i] = array_merge($g, $gara);
+                    return false;
+                }
+            }
+            $lista[] = $gara;
+            return true;
+        });
+        registra_attivita($nuova ? 'Partita inserita' : 'Partita modificata', SQUADRE_GARE[$team] . ' · ' . $casa . ' – ' . $osp . ' · ' . $data . ($giocata ? ' · ' . $gara['score'] : ''));
+        rispondi(['ok' => true, 'id' => $gara['id']]);
+    }
+
+    case 'partita-elimina': {
+        $id = $testo('id', 60);
+        $descr = '';
+        modifica_partite(function (&$lista) use ($id, &$descr) {
+            foreach ($lista as $g) {
+                if ($g['id'] === $id) {
+                    $descr = $g['home'] . ' – ' . $g['away'] . ' · ' . $g['date'];
+                }
+            }
+            $lista = array_values(array_filter($lista, fn($g) => $g['id'] !== $id));
+        });
+        registra_attivita('Partita eliminata', $descr);
+        rispondi(['ok' => true]);
+    }
+
     case 'utenti':
         rispondi(['utenti' => array_map(fn($u) => ['email' => $u['email'], 'nome' => $u['nome']], utenti())]);
 
