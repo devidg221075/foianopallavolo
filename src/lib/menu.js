@@ -1,4 +1,5 @@
 import { useSezione } from "./contenuti";
+import { usePagine } from "./pagine";
 import { currentTeamId, isInnerPage, isTeamsPage } from "./routes";
 
 // Voci del menu: quelle del sito, finché dal backoffice non vengono modificate.
@@ -16,7 +17,16 @@ export const MENU_PREDEFINITO = [
 
 export function useMenu() {
   const sezione = useSezione("menu");
-  return sezione?.voci?.length ? sezione.voci : MENU_PREDEFINITO;
+  const base = sezione?.voci?.length ? sezione.voci : MENU_PREDEFINITO;
+  const pagine = usePagine();
+  // Le pagine nuove con «Mostra nel menu» compaiono da sole, prima di Contatti.
+  const nuove = (pagine || [])
+    .filter((p) => p.pubblicata && p.nel_menu)
+    .map((p) => ({ id: "pagina-" + p.slug, etichetta: p.etichetta_menu || p.titolo, url: "/" + p.slug + ".html", intestazione: true, pie: true }))
+    .filter((voce) => !base.some((v) => v.url === voce.url));
+  if (!nuove.length) return base;
+  const posizione = base.findIndex((v) => v.id === "contatti");
+  return posizione < 0 ? [...base, ...nuove] : [...base.slice(0, posizione), ...nuove, ...base.slice(posizione)];
 }
 
 // La voce corrisponde alla pagina aperta?

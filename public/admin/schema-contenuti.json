@@ -999,6 +999,1246 @@
      ]
     }
    ]
+  },
+  "squadra_c": {
+   "titolo": "Serie C maschile",
+   "aiuto": "Pagina della squadra: testi e foto. Per le prime squadre trovi anche la rosa e lo staff.",
+   "campi": [
+    {
+     "k": "hero_foto",
+     "t": "foto",
+     "e": "Foto grande in alto",
+     "d": "/assets/serie-c/hero-squadra.webp"
+    },
+    {
+     "k": "lines",
+     "t": "righe",
+     "e": "Titolo grande (una riga per ogni a capo)",
+     "d": [
+      "SERIE C.",
+      "MASCHILE."
+     ],
+     "max": 4
+    },
+    {
+     "k": "motto",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Il nostro gioco. La nostra passione."
+    },
+    {
+     "k": "title",
+     "t": "testo",
+     "e": "Titolo della presentazione",
+     "d": "Il cuore della prima squadra."
+    },
+    {
+     "k": "intro",
+     "t": "testolungo",
+     "e": "Presentazione (in grassetto)",
+     "d": "La Serie C maschile rappresenta la prima squadra di Foiano Pallavolo: un punto di riferimento per chi vive la pallavolo in palestra e sugli spalti."
+    },
+    {
+     "k": "body",
+     "t": "testolungo",
+     "e": "Testo di approfondimento",
+     "d": "Dal settore giovanile alla pallavolo dei grandi, il filo che unisce il club è lo stesso dal 1976: fare squadra. Qui trovi il punto di accesso alle partite e alle informazioni del gruppo maschile."
+    },
+    {
+     "k": "focus",
+     "t": "testo",
+     "e": "Frase chiave",
+     "d": "Ogni punto, insieme."
+    },
+    {
+     "k": "values",
+     "t": "elenco",
+     "e": "Tre punti chiave",
+     "voce": "Punto",
+     "d": [
+      {
+       "titolo": "Il gruppo",
+       "testo": "La forza di una squadra nasce dalle persone: atleti, staff, società e chi la segue dagli spalti."
+      },
+      {
+       "titolo": "La partita",
+       "testo": "Un appuntamento da vivere insieme. Consulta il calendario per conoscere le gare quando saranno confermate."
+      },
+      {
+       "titolo": "Le nostre radici",
+       "testo": "La prima squadra è parte di un club che accompagna generazioni di sportivi dal Minivolley in avanti."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "foto2",
+     "t": "foto",
+     "e": "Foto nel blocco centrale",
+     "d": "/assets/men.webp"
+    },
+    {
+     "k": "cta",
+     "t": "testo",
+     "e": "Testo del pulsante informazioni",
+     "d": "Informazioni sulla squadra"
+    },
+    {
+     "k": "faqs",
+     "t": "elenco",
+     "e": "Domande frequenti",
+     "voce": "Domanda",
+     "d": [
+      {
+       "domanda": "Dove trovo le prossime partite?",
+       "risposta": "Il calendario della Serie C è raggiungibile da questa pagina. Avversari, date, orari e campi saranno visibili dopo la conferma del calendario ufficiale."
+      },
+      {
+       "domanda": "Come posso conoscere rosa e staff?",
+       "risposta": "I nominativi ufficiali non sono ancora pubblicati. Puoi chiedere informazioni direttamente alla società."
+      },
+      {
+       "domanda": "Posso sostenere la squadra?",
+       "risposta": "Contatta la società per conoscere gli spazi sponsor e le opportunità di collaborazione."
+      }
+     ],
+     "campi": [
+      {
+       "k": "domanda",
+       "t": "testo",
+       "e": "Domanda",
+       "d": ""
+      },
+      {
+       "k": "risposta",
+       "t": "testolungo",
+       "e": "Risposta",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "join",
+     "t": "testo",
+     "e": "Banda rossa finale: titolo",
+     "d": "CI VEDIAMO IN PALESTRA."
+    },
+    {
+     "k": "joinText",
+     "t": "testo",
+     "e": "Banda rossa finale: frase",
+     "d": "Segui la Serie C maschile e porta la tua passione sugli spalti."
+    },
+    {
+     "k": "rosa_titolo",
+     "t": "testo",
+     "e": "Titolo della rosa",
+     "d": "I nostri atleti."
+    },
+    {
+     "k": "atleti",
+     "t": "elenco",
+     "e": "Atleti / atlete (la rosa)",
+     "voce": "Atleta",
+     "d": [
+      {
+       "nome": "Amil Ademi",
+       "foto": "/assets/rosa/serie-c/ademi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Simone Amorevoli",
+       "foto": "/assets/rosa/serie-c/amorevoli.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Francesco Bonucci",
+       "foto": "/assets/rosa/serie-c/bonucci.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Filippo Bracciali",
+       "foto": "/assets/rosa/serie-c/bracciali.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Diego Capocchi",
+       "foto": "/assets/rosa/serie-c/capocchi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Dante Casini",
+       "foto": "/assets/rosa/serie-c/casini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Guglielmo Donnini",
+       "foto": "/assets/rosa/serie-c/donnini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Manuele Dorini",
+       "foto": "/assets/rosa/serie-c/dorini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "David Felci",
+       "foto": "/assets/rosa/serie-c/felci.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Niccolò Manerchia Maserà",
+       "foto": "/assets/rosa/serie-c/manerchia.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Davide Milloni",
+       "foto": "/assets/rosa/serie-c/milloni.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Luigi Moretti",
+       "foto": "/assets/rosa/serie-c/moretti.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Francesco Natali Tanci",
+       "foto": "/assets/rosa/serie-c/tanci-f.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Lorenzo Natali Tanci",
+       "foto": "/assets/rosa/serie-c/tanci-l.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Tommaso Tiezzi",
+       "foto": "/assets/rosa/serie-c/tiezzi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      }
+     ],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Nome e cognome",
+       "d": ""
+      },
+      {
+       "k": "foto",
+       "t": "foto",
+       "e": "Foto (quadrata)",
+       "d": ""
+      },
+      {
+       "k": "figurina",
+       "t": "bool",
+       "e": "La foto ha già il nome stampato (figurina)",
+       "d": false
+      },
+      {
+       "k": "ruolo",
+       "t": "testo",
+       "e": "Ruolo (facoltativo, es. Palleggiatore)",
+       "d": ""
+      },
+      {
+       "k": "numero",
+       "t": "testo",
+       "e": "Numero di maglia (facoltativo)",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "staff",
+     "t": "elenco",
+     "e": "Allenatori e staff",
+     "voce": "Persona",
+     "d": [],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Nome e cognome",
+       "d": ""
+      },
+      {
+       "k": "ruolo",
+       "t": "testo",
+       "e": "Ruolo (es. Allenatore, Dirigente)",
+       "d": ""
+      },
+      {
+       "k": "foto",
+       "t": "foto",
+       "e": "Foto (facoltativa)",
+       "d": ""
+      }
+     ]
+    }
+   ]
+  },
+  "squadra_f": {
+   "titolo": "Prima Divisione femminile",
+   "aiuto": "Pagina della squadra: testi e foto. Per le prime squadre trovi anche la rosa e lo staff.",
+   "campi": [
+    {
+     "k": "hero_foto",
+     "t": "foto",
+     "e": "Foto grande in alto",
+     "d": "/assets/women.webp"
+    },
+    {
+     "k": "lines",
+     "t": "righe",
+     "e": "Titolo grande (una riga per ogni a capo)",
+     "d": [
+      "PRIMA",
+      "DIVISIONE.",
+      "FEMMINILE."
+     ],
+     "max": 4
+    },
+    {
+     "k": "motto",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "La nostra forza. Essere squadra."
+    },
+    {
+     "k": "title",
+     "t": "testo",
+     "e": "Titolo della presentazione",
+     "d": "Energia che diventa squadra."
+    },
+    {
+     "k": "intro",
+     "t": "testolungo",
+     "e": "Presentazione (in grassetto)",
+     "d": "La Prima Divisione femminile è la prima squadra del settore femminile di Foiano Pallavolo. Un gruppo centrale nella vita sportiva del club, da seguire e sostenere in ogni appuntamento."
+    },
+    {
+     "k": "body",
+     "t": "testolungo",
+     "e": "Testo di approfondimento",
+     "d": "L’esperienza della prima squadra e la crescita delle più giovani appartengono alla stessa storia. Uno spazio per conoscere il gruppo, seguire la stagione e ritrovare il senso di una passione condivisa."
+    },
+    {
+     "k": "focus",
+     "t": "testo",
+     "e": "Frase chiave",
+     "d": "La forza è nel noi."
+    },
+    {
+     "k": "values",
+     "t": "elenco",
+     "e": "Tre punti chiave",
+     "voce": "Punto",
+     "d": [
+      {
+       "titolo": "Identità di squadra",
+       "testo": "Indossare gli stessi colori significa condividere impegno, responsabilità e voglia di stare in campo."
+      },
+      {
+       "titolo": "Vivere la stagione",
+       "testo": "Le partite sono il momento in cui il lavoro del gruppo incontra il sostegno di famiglie e tifosi."
+      },
+      {
+       "titolo": "Una strada che continua",
+       "testo": "La prima squadra e il settore giovanile femminile sono due parti della stessa comunità sportiva."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "foto2",
+     "t": "foto",
+     "e": "Foto nel blocco centrale",
+     "d": "/assets/block.webp"
+    },
+    {
+     "k": "cta",
+     "t": "testo",
+     "e": "Testo del pulsante informazioni",
+     "d": "Informazioni sulla squadra"
+    },
+    {
+     "k": "faqs",
+     "t": "elenco",
+     "e": "Domande frequenti",
+     "voce": "Domanda",
+     "d": [
+      {
+       "domanda": "Dove consulto calendario e risultati?",
+       "risposta": "I pulsanti di questa pagina aprono calendario e risultati della Prima Divisione femminile. I dati saranno pubblicati dopo la conferma ufficiale."
+      },
+      {
+       "domanda": "Dove trovo atlete e staff?",
+       "risposta": "Le schede ufficiali della rosa e dello staff sono da completare con i dati della società. Nel frattempo puoi contattarci."
+      },
+      {
+       "domanda": "Come posso collaborare con il club?",
+       "risposta": "La società può fornirti informazioni sulle attività e sulle opportunità di sponsorizzazione."
+      }
+     ],
+     "campi": [
+      {
+       "k": "domanda",
+       "t": "testo",
+       "e": "Domanda",
+       "d": ""
+      },
+      {
+       "k": "risposta",
+       "t": "testolungo",
+       "e": "Risposta",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "join",
+     "t": "testo",
+     "e": "Banda rossa finale: titolo",
+     "d": "FACCIAMO IL TIFO. INSIEME."
+    },
+    {
+     "k": "joinText",
+     "t": "testo",
+     "e": "Banda rossa finale: frase",
+     "d": "Segui la Prima Divisione femminile e vivi con noi la stagione."
+    },
+    {
+     "k": "rosa_titolo",
+     "t": "testo",
+     "e": "Titolo della rosa",
+     "d": "Le nostre atlete."
+    },
+    {
+     "k": "atleti",
+     "t": "elenco",
+     "e": "Atleti / atlete (la rosa)",
+     "voce": "Atleta",
+     "d": [
+      {
+       "nome": "Giulia Barbi",
+       "foto": "/assets/rosa/prima-femminile/barbi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Alessia Biagiotti",
+       "foto": "/assets/rosa/prima-femminile/biagiotti.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Martina Bindi",
+       "foto": "/assets/rosa/prima-femminile/bindi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Margherita Brini",
+       "foto": "/assets/rosa/prima-femminile/brini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Noemi Capitoni",
+       "foto": "/assets/rosa/prima-femminile/capitoni.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Sara Cencini",
+       "foto": "/assets/rosa/prima-femminile/cencini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Valentina Censini",
+       "foto": "/assets/rosa/prima-femminile/censini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Giulia Dragoni",
+       "foto": "/assets/rosa/prima-femminile/dragoni.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Livia Grilli",
+       "foto": "/assets/rosa/prima-femminile/grilli.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Giulia Mannelli",
+       "foto": "/assets/rosa/prima-femminile/mannelli.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Chiara Melzi",
+       "foto": "/assets/rosa/prima-femminile/melzi.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Eleonora Monti",
+       "foto": "/assets/rosa/prima-femminile/monti.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Debora Redentori",
+       "foto": "/assets/rosa/prima-femminile/redentori.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Klea Soraj",
+       "foto": "/assets/rosa/prima-femminile/soraj.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      },
+      {
+       "nome": "Martina Tonini",
+       "foto": "/assets/rosa/prima-femminile/tonini.webp",
+       "figurina": true,
+       "ruolo": "",
+       "numero": ""
+      }
+     ],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Nome e cognome",
+       "d": ""
+      },
+      {
+       "k": "foto",
+       "t": "foto",
+       "e": "Foto (quadrata)",
+       "d": ""
+      },
+      {
+       "k": "figurina",
+       "t": "bool",
+       "e": "La foto ha già il nome stampato (figurina)",
+       "d": false
+      },
+      {
+       "k": "ruolo",
+       "t": "testo",
+       "e": "Ruolo (facoltativo, es. Palleggiatore)",
+       "d": ""
+      },
+      {
+       "k": "numero",
+       "t": "testo",
+       "e": "Numero di maglia (facoltativo)",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "staff",
+     "t": "elenco",
+     "e": "Allenatori e staff",
+     "voce": "Persona",
+     "d": [],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Nome e cognome",
+       "d": ""
+      },
+      {
+       "k": "ruolo",
+       "t": "testo",
+       "e": "Ruolo (es. Allenatore, Dirigente)",
+       "d": ""
+      },
+      {
+       "k": "foto",
+       "t": "foto",
+       "e": "Foto (facoltativa)",
+       "d": ""
+      }
+     ]
+    }
+   ]
+  },
+  "squadra_gm": {
+   "titolo": "Giovanili maschili",
+   "aiuto": "Pagina della squadra: testi e foto. Per le prime squadre trovi anche la rosa e lo staff.",
+   "campi": [
+    {
+     "k": "hero_foto",
+     "t": "foto",
+     "e": "Foto grande in alto",
+     "d": "/assets/giovanili-maschili.webp"
+    },
+    {
+     "k": "lines",
+     "t": "righe",
+     "e": "Titolo grande (una riga per ogni a capo)",
+     "d": [
+      "GIOVANILI",
+      "MASCHILI."
+     ],
+     "max": 4
+    },
+    {
+     "k": "motto",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Crescere. Punto dopo punto."
+    },
+    {
+     "k": "title",
+     "t": "testo",
+     "e": "Titolo della presentazione",
+     "d": "Un percorso, tante conquiste."
+    },
+    {
+     "k": "intro",
+     "t": "testolungo",
+     "e": "Presentazione (in grassetto)",
+     "d": "Il settore giovanile maschile è lo spazio in cui avvicinarsi alla pallavolo, crescere con i compagni e costruire la propria esperienza sportiva."
+    },
+    {
+     "k": "body",
+     "t": "testolungo",
+     "e": "Testo di approfondimento",
+     "d": "Dal primo allenamento al piacere di affrontare una partita, ogni passo ha il suo valore. Per conoscere il gruppo più adatto, le categorie attive e le modalità di partecipazione, il primo riferimento è la società."
+    },
+    {
+     "k": "focus",
+     "t": "testo",
+     "e": "Frase chiave",
+     "d": "Si cresce facendo squadra."
+    },
+    {
+     "k": "values",
+     "t": "elenco",
+     "e": "Tre punti chiave",
+     "voce": "Punto",
+     "d": [
+      {
+       "titolo": "Il gesto tecnico",
+       "testo": "Scoprire i fondamentali della pallavolo e dare continuità al proprio percorso, un allenamento alla volta."
+      },
+      {
+       "titolo": "I compagni",
+       "testo": "Imparare ad ascoltare, collaborare e condividere obiettivi. Il gruppo è parte dell’esperienza sportiva."
+      },
+      {
+       "titolo": "Il percorso personale",
+       "testo": "Confrontarsi con nuove sfide rispettando i tempi di crescita e il piacere di giocare."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "foto2",
+     "t": "foto",
+     "e": "Foto nel blocco centrale",
+     "d": "/assets/giovanili-maschili.webp"
+    },
+    {
+     "k": "cta",
+     "t": "testo",
+     "e": "Testo del pulsante informazioni",
+     "d": "Trova il tuo gruppo"
+    },
+    {
+     "k": "faqs",
+     "t": "elenco",
+     "e": "Domande frequenti",
+     "voce": "Domanda",
+     "d": [
+      {
+       "domanda": "Quali categorie sono attive?",
+       "risposta": "L’elenco delle categorie e la composizione dei gruppi devono essere confermati dalla società. Scrivici indicando l’anno di nascita del ragazzo."
+      },
+      {
+       "domanda": "Si può iniziare senza esperienza?",
+       "risposta": "Contatta la società per valutare insieme il gruppo e le modalità di inserimento più adatte."
+      },
+      {
+       "domanda": "Quali sono orari, palestra e costi?",
+       "risposta": "Orari, sede degli allenamenti, quote e documentazione richiesta vengono comunicati direttamente dalla società."
+      }
+     ],
+     "campi": [
+      {
+       "k": "domanda",
+       "t": "testo",
+       "e": "Domanda",
+       "d": ""
+      },
+      {
+       "k": "risposta",
+       "t": "testolungo",
+       "e": "Risposta",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "join",
+     "t": "testo",
+     "e": "Banda rossa finale: titolo",
+     "d": "IL TUO PROSSIMO PASSO."
+    },
+    {
+     "k": "joinText",
+     "t": "testo",
+     "e": "Banda rossa finale: frase",
+     "d": "Chiedi quale gruppo giovanile è adatto al tuo percorso."
+    }
+   ]
+  },
+  "squadra_gf": {
+   "titolo": "Giovanili femminili",
+   "aiuto": "Pagina della squadra: testi e foto. Per le prime squadre trovi anche la rosa e lo staff.",
+   "campi": [
+    {
+     "k": "hero_foto",
+     "t": "foto",
+     "e": "Foto grande in alto",
+     "d": "/assets/giovanili-femminili.webp"
+    },
+    {
+     "k": "lines",
+     "t": "righe",
+     "e": "Titolo grande (una riga per ogni a capo)",
+     "d": [
+      "GIOVANILI",
+      "FEMMINILI."
+     ],
+     "max": 4
+    },
+    {
+     "k": "motto",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Talento. Energia. Squadra."
+    },
+    {
+     "k": "title",
+     "t": "testo",
+     "e": "Titolo della presentazione",
+     "d": "Il futuro prende forma in campo."
+    },
+    {
+     "k": "intro",
+     "t": "testolungo",
+     "e": "Presentazione (in grassetto)",
+     "d": "Il settore giovanile femminile accompagna ragazze e giovani atlete nella scoperta della pallavolo e del valore di un gruppo con cui crescere."
+    },
+    {
+     "k": "body",
+     "t": "testolungo",
+     "e": "Testo di approfondimento",
+     "d": "Una nuova abilità, un’amicizia, il coraggio di riprovare: il percorso sportivo è fatto di piccoli passi. La società è a disposizione per orientare le famiglie tra i gruppi e le attività disponibili."
+    },
+    {
+     "k": "focus",
+     "t": "testo",
+     "e": "Frase chiave",
+     "d": "Insieme si va più lontano."
+    },
+    {
+     "k": "values",
+     "t": "elenco",
+     "e": "Tre punti chiave",
+     "voce": "Punto",
+     "d": [
+      {
+       "titolo": "La scoperta",
+       "testo": "Conoscere il gioco e i suoi fondamentali, trasformando la curiosità in un’esperienza da condividere."
+      },
+      {
+       "titolo": "La fiducia",
+       "testo": "Dare valore al contributo di ciascuna e affrontare insieme le sfide che il gioco propone."
+      },
+      {
+       "titolo": "La continuità",
+       "testo": "Un percorso che unisce nuove esperienze, appartenenza al club e passione per la pallavolo."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "foto2",
+     "t": "foto",
+     "e": "Foto nel blocco centrale",
+     "d": "/assets/giovanili-femminili.webp"
+    },
+    {
+     "k": "cta",
+     "t": "testo",
+     "e": "Testo del pulsante informazioni",
+     "d": "Scopri il gruppo adatto"
+    },
+    {
+     "k": "faqs",
+     "t": "elenco",
+     "e": "Domande frequenti",
+     "voce": "Domanda",
+     "d": [
+      {
+       "domanda": "Come scelgo il gruppo?",
+       "risposta": "Scrivi alla società indicando l’anno di nascita e l’eventuale esperienza sportiva della ragazza. Riceverai indicazioni sui gruppi disponibili."
+      },
+      {
+       "domanda": "È possibile conoscere le modalità di prova?",
+       "risposta": "Chiedi alla società come avvicinarti agli allenamenti e quali modalità sono previste."
+      },
+      {
+       "domanda": "Dove trovo informazioni per le famiglie?",
+       "risposta": "La società conferma direttamente orari, palestra, quote e documentazione necessaria. Puoi usare il modulo di contatto di questa pagina."
+      }
+     ],
+     "campi": [
+      {
+       "k": "domanda",
+       "t": "testo",
+       "e": "Domanda",
+       "d": ""
+      },
+      {
+       "k": "risposta",
+       "t": "testolungo",
+       "e": "Risposta",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "join",
+     "t": "testo",
+     "e": "Banda rossa finale: titolo",
+     "d": "C’È POSTO PER LA TUA ENERGIA."
+    },
+    {
+     "k": "joinText",
+     "t": "testo",
+     "e": "Banda rossa finale: frase",
+     "d": "Conosci i gruppi giovanili e scopri come cominciare."
+    }
+   ]
+  },
+  "squadra_mini": {
+   "titolo": "Minivolley",
+   "aiuto": "Pagina della squadra: testi e foto. Per le prime squadre trovi anche la rosa e lo staff.",
+   "campi": [
+    {
+     "k": "hero_foto",
+     "t": "foto",
+     "e": "Foto grande in alto",
+     "d": "/assets/youth.webp"
+    },
+    {
+     "k": "lines",
+     "t": "righe",
+     "e": "Titolo grande (una riga per ogni a capo)",
+     "d": [
+      "MINIVOLLEY.",
+      "GRANDI",
+      "SORRISI."
+     ],
+     "max": 4
+    },
+    {
+     "k": "motto",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Il primo punto è divertirsi."
+    },
+    {
+     "k": "title",
+     "t": "testo",
+     "e": "Titolo della presentazione",
+     "d": "Piccoli passi. Grandi emozioni."
+    },
+    {
+     "k": "intro",
+     "t": "testolungo",
+     "e": "Presentazione (in grassetto)",
+     "d": "Il Minivolley è un primo incontro con la pallavolo per bambini e bambine: muoversi, scoprire il pallone e condividere il gioco con nuovi amici."
+    },
+    {
+     "k": "body",
+     "t": "testolungo",
+     "e": "Testo di approfondimento",
+     "d": "Un’esperienza in cui il piacere di partecipare viene prima del risultato. Per le famiglie, questa pagina è un punto di partenza per conoscere le attività e chiedere come iniziare."
+    },
+    {
+     "k": "focus",
+     "t": "testo",
+     "e": "Frase chiave",
+     "d": "Il gioco è il punto di partenza."
+    },
+    {
+     "k": "values",
+     "t": "elenco",
+     "e": "Tre punti chiave",
+     "voce": "Punto",
+     "d": [
+      {
+       "titolo": "Muoversi",
+       "testo": "Correre, saltare e prendere confidenza con il proprio corpo attraverso il gioco."
+      },
+      {
+       "titolo": "Scoprire",
+       "testo": "Avvicinarsi al pallone e alla pallavolo con curiosità, un piccolo passo alla volta."
+      },
+      {
+       "titolo": "Stare insieme",
+       "testo": "Conoscere nuovi amici, condividere regole semplici e sentirsi parte di un gruppo."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "foto2",
+     "t": "foto",
+     "e": "Foto nel blocco centrale",
+     "d": "/assets/mini.webp"
+    },
+    {
+     "k": "cta",
+     "t": "testo",
+     "e": "Testo del pulsante informazioni",
+     "d": "Informazioni per le famiglie"
+    },
+    {
+     "k": "faqs",
+     "t": "elenco",
+     "e": "Domande frequenti",
+     "voce": "Domanda",
+     "d": [
+      {
+       "domanda": "Da quale età si può partecipare?",
+       "risposta": "Le fasce d’età e i gruppi disponibili devono essere confermati dalla società. Contattaci indicando l’anno di nascita del bambino o della bambina."
+      },
+      {
+       "domanda": "Come funziona il primo incontro?",
+       "risposta": "Chiedi alla società le modalità previste per conoscere l’attività, la disponibilità dei gruppi e cosa portare."
+      },
+      {
+       "domanda": "Cosa occorre per iniziare?",
+       "risposta": "La società ti indicherà abbigliamento, documenti, eventuali requisiti e costi. Tutti i dettagli vanno confermati prima della partecipazione."
+      }
+     ],
+     "campi": [
+      {
+       "k": "domanda",
+       "t": "testo",
+       "e": "Domanda",
+       "d": ""
+      },
+      {
+       "k": "risposta",
+       "t": "testolungo",
+       "e": "Risposta",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "join",
+     "t": "testo",
+     "e": "Banda rossa finale: titolo",
+     "d": "IL PRIMO PALLEGGIO TI ASPETTA."
+    },
+    {
+     "k": "joinText",
+     "t": "testo",
+     "e": "Banda rossa finale: frase",
+     "d": "Raccontaci l’età del tuo bambino o della tua bambina e chiedi come iniziare."
+    }
+   ]
+  },
+  "sponsor": {
+   "titolo": "Pagina Sponsor",
+   "aiuto": "Testi della pagina e logo dei partner. Se non carichi il logo, resta lo spazio riservato.",
+   "campi": [
+    {
+     "k": "hero_titolo",
+     "t": "righe",
+     "e": "Titolo in alto",
+     "d": [
+      "INSIEME.",
+      "PER LO SPORT.",
+      "PER FOIANO."
+     ],
+     "max": 4
+    },
+    {
+     "k": "hero_sub",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Il tuo marchio al fianco della nostra passione."
+    },
+    {
+     "k": "intro_kicker",
+     "t": "testo",
+     "e": "Presentazione: scritta rossa",
+     "d": "DIVENTA PARTNER"
+    },
+    {
+     "k": "intro_titolo1",
+     "t": "testo",
+     "e": "Titolo",
+     "d": "La squadra si costruisce"
+    },
+    {
+     "k": "intro_titolo2",
+     "t": "testo",
+     "e": "Titolo in corsivo rosso",
+     "d": "anche fuori dal campo."
+    },
+    {
+     "k": "intro_testo",
+     "t": "testolungo",
+     "e": "Presentazione",
+     "d": "Sostenere Foiano Pallavolo significa affiancare un progetto sportivo che dal 1976 unisce atleti, famiglie e territorio. Dalle prime squadre al Minivolley, ogni contributo aiuta a far crescere la nostra comunità."
+    },
+    {
+     "k": "intro_pulsante",
+     "t": "testo",
+     "e": "Pulsante",
+     "d": "Parliamo di partnership"
+    },
+    {
+     "k": "benefici",
+     "t": "elenco",
+     "e": "I tre valori",
+     "voce": "Valore",
+     "d": [
+      {
+       "titolo": "Territorio",
+       "testo": "Sostieni una realtà sportiva radicata a Foiano della Chiana."
+      },
+      {
+       "titolo": "Comunità",
+       "testo": "Affianca le attività di atleti, atlete e famiglie."
+      },
+      {
+       "titolo": "Visibilità",
+       "testo": "Valuta con la società gli spazi disponibili e le opportunità di presenza."
+      }
+     ],
+     "campi": [
+      {
+       "k": "titolo",
+       "t": "testo",
+       "e": "Titolo",
+       "d": ""
+      },
+      {
+       "k": "testo",
+       "t": "testolungo",
+       "e": "Testo",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "pacchetto_titolo",
+     "t": "testo",
+     "e": "Invito: titolo",
+     "d": "Vuoi diventare nostro sponsor? Contattaci!"
+    },
+    {
+     "k": "pacchetto_testo",
+     "t": "testolungo",
+     "e": "Invito: testo",
+     "d": "Raccontaci la tua attività: costruiamo insieme la collaborazione più adatta a te e alla squadra."
+    },
+    {
+     "k": "partner_titolo",
+     "t": "testo",
+     "e": "Partner: titolo",
+     "d": "Al nostro fianco, in campo."
+    },
+    {
+     "k": "partner_testo",
+     "t": "testo",
+     "e": "Partner: frase",
+     "d": "Spazi dedicati ai marchi che sostengono Foiano Pallavolo."
+    },
+    {
+     "k": "partner",
+     "t": "elenco",
+     "e": "Partner del club (logo)",
+     "voce": "Partner",
+     "d": [],
+     "campi": [
+      {
+       "k": "nome",
+       "t": "testo",
+       "e": "Nome dell'azienda",
+       "d": ""
+      },
+      {
+       "k": "livello",
+       "t": "testo",
+       "e": "Livello (es. Main partner, Official partner)",
+       "d": ""
+      },
+      {
+       "k": "logo",
+       "t": "foto",
+       "e": "Logo",
+       "d": ""
+      },
+      {
+       "k": "link",
+       "t": "link",
+       "e": "Sito web (facoltativo)",
+       "d": ""
+      }
+     ]
+    },
+    {
+     "k": "banner_titolo",
+     "t": "testo",
+     "e": "Banda rossa: titolo",
+     "d": "FACCIAMO SQUADRA."
+    },
+    {
+     "k": "banner_testo",
+     "t": "testo",
+     "e": "Banda rossa: frase",
+     "d": "Costruiamo insieme la collaborazione più adatta."
+    },
+    {
+     "k": "banner_pulsante",
+     "t": "testo",
+     "e": "Banda rossa: pulsante",
+     "d": "Diventa sponsor"
+    }
+   ]
   }
  }
 }

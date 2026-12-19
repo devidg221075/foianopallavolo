@@ -12,9 +12,19 @@ import "./styles/08-correzioni-finali.css";
 import "./styles/09-galleria.css";
 import "./styles/10-fipav.css";
 import "./styles/11-rosa.css";
+import "./styles/12-pagine-libere.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+// Contatore di visite anonimo (senza cookie): vedi /api/visita.php. Non parte nelle anteprime né con "Do Not Track".
+if (!/[?&]anteprima=1\b/.test(location.search) && navigator.doNotTrack !== "1" && navigator.sendBeacon) {
+  try {
+    navigator.sendBeacon("/api/visita.php", JSON.stringify({ p: location.pathname }));
+  } catch {
+    // il contatore è facoltativo
+  }
+}

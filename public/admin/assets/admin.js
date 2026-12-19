@@ -6,7 +6,7 @@ let csrf = "";
 let sessione = null;
 let albums = [];
 let daImportare = 0;
-let vista = { nome: "elenco" };
+let vista = { nome: "panoramica" };
 let timer = null;
 
 const MESI = ["", "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -117,7 +117,7 @@ function schermataAccesso() {
       inputs[k] = h("input", { type: tipo, id: "c-" + k, required: true, autocomplete: k === "password" ? "current-password" : "username" });
       return [h("label", { for: "c-" + k }, etichetta), inputs[k]];
     }).concat([h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, "Accedi")))]));
-    mostra(h("div", { class: "login" }, logo(), h("h2", {}, "Backoffice galleria"), msg, form));
+    mostra(h("div", { class: "login" }, logo(), h("h2", {}, "Backoffice"), msg, form));
     return;
   }
   // ---- installazione guidata: codice → controlli → database → primo utente ----
@@ -170,15 +170,19 @@ function schermataAccesso() {
 
 // ---------- struttura: menu laterale + piè di pagina con l'ultimo intervento ----------
 const VOCI_MENU = [
+  { gruppo: "", voci: [["panoramica", "Panoramica"]] },
   { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
   { gruppo: "Calendario e risultati", voci: [["calendario", "Partite e risultati"], ["calendario-nuova", "+ Nuova partita da giocare"]] },
-  { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:club", "Il club"], ["pagina:storia", "Dal 1976 · storia"], ["pagina:news", "Notizie"], ["pagina:contatti", "Pagina Contatti"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
+  { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:club", "Il club"], ["pagina:storia", "Dal 1976 · storia"], ["pagina:news", "Notizie"], ["pagina:sponsor", "Sponsor"], ["pagina:contatti", "Pagina Contatti"], ["pagine", "Nuove pagine"]] },
+  { gruppo: "Squadre e rose", voci: [["pagina:squadra_c", "Serie C maschile"], ["pagina:squadra_f", "Prima Divisione femminile"], ["pagina:squadra_gm", "Giovanili maschili"], ["pagina:squadra_gf", "Giovanili femminili"], ["pagina:squadra_mini", "Minivolley"]] },
+  { gruppo: "Menu, footer e contatti", voci: [["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
   { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
 ];
 
 function vaiA(chiave) {
   if (chiave === "nuovo-partita") vista = { nome: "nuovo", tipo: "partita" };
   else if (chiave === "nuovo-album") vista = { nome: "nuovo", tipo: "album" };
+  else if (chiave === "pagine") vista = { nome: "pagine" };
   else if (chiave.startsWith("pagina:")) vista = { nome: "pagina", sezione: chiave.slice(7) };
   else if (chiave === "calendario-nuova") vista = { nome: "calendario", modifica: {} };
   else vista = { nome: chiave };
@@ -188,6 +192,7 @@ function vaiA(chiave) {
 function chiaveVista() {
   if (vista.nome === "calendario") return vista.modifica && !vista.modifica.id ? "calendario-nuova" : "calendario";
   if (vista.nome === "pagina") return "pagina:" + vista.sezione;
+  if (vista.nome === "pagina-libera") return "pagine";
   if (vista.nome === "nuovo") return vista.tipo === "partita" ? "nuovo-partita" : "nuovo-album";
   if (vista.nome === "album") return "elenco";
   return vista.nome;
@@ -196,10 +201,15 @@ function chiaveVista() {
 function menu() {
   const attiva = chiaveVista();
   return h("nav", { class: "menu", "aria-label": "Sezioni del backoffice" },
+    h("div", { class: "marca" }, logo(), h("span", {}, "FOIANO", h("br"), "PALLAVOLO")),
     VOCI_MENU.map((g) => h("div", { class: "gruppo" }, h("p", {}, g.gruppo),
       g.voci.map(([k, etichetta, presto]) => presto
         ? h("span", { class: "voce presto" }, etichetta, h("small", {}, "in arrivo"))
-        : h("button", { class: "voce" + (attiva === k ? " attiva" : ""), "aria-current": attiva === k ? "page" : false, onclick: () => vaiA(k) }, etichetta)))));
+        : h("button", { class: "voce" + (attiva === k ? " attiva" : ""), "aria-current": attiva === k ? "page" : false, onclick: () => vaiA(k) }, etichetta)))),
+    h("div", { class: "menu-fondo" },
+      h("a", { class: "voce", href: "/", target: "_blank", rel: "noopener" }, "Vedi il sito ↗"),
+      h("span", { class: "voce utente-menu" }, sessione.utente.nome),
+      h("button", { class: "voce", onclick: async () => { await api("esci", {}); sessione.utente = null; disegna(); } }, "Esci")));
 }
 
 function barra() {
@@ -229,6 +239,7 @@ function disegna() {
   if (!sessione || !sessione.utente) return schermataAccesso();
   const corpo = h("main");
   mostra([barra(), h("div", { class: "struttura" }, menu(), h("div", { class: "contenuto" }, corpo, pieDiPagina()))]);
+  if (vista.nome === "panoramica") return vistaPanoramica(corpo);
   if (vista.nome === "elenco") return vistaElenco(corpo);
   if (vista.nome === "nuovo") return vistaNuovo(corpo);
   if (vista.nome === "album") return vistaAlbum(corpo);
@@ -238,9 +249,11 @@ function disegna() {
   if (vista.nome === "calendario") return vistaCalendario(corpo);
   if (vista.nome === "pagina") return vistaPagina(corpo);
   if (vista.nome === "versioni") return vistaVersioni(corpo);
+  if (vista.nome === "pagine") return vistaPagine(corpo);
+  if (vista.nome === "pagina-libera") return vistaPaginaLibera(corpo);
   if (vista.nome === "novita") return vistaNovita(corpo);
-  vista = { nome: "elenco" };
-  vistaElenco(corpo);
+  vista = { nome: "panoramica" };
+  vistaPanoramica(corpo);
 }
 
 async function ricarica() {
@@ -638,6 +651,11 @@ function campoModulo(c, valore, idBase) {
   if (c.t === "nascosto") return { el: null, leggi: () => valore || "" };
   if (c.t === "testo") { const i = h("input", { type: "text", id, value: valore, maxlength: 300 }); return { el: riga(i), leggi: () => i.value }; }
   if (c.t === "testolungo") { const i = h("textarea", { id, rows: 4 }); i.value = valore; return { el: riga(i), leggi: () => i.value }; }
+  if (c.t === "scelta") {
+    const i = h("select", { id }, c.opzioni.map(([v, e]) => h("option", { value: v }, e)));
+    i.value = c.opzioni.some(([v]) => v === valore) ? valore : c.opzioni[0][0];
+    return { el: riga(i), leggi: () => i.value, su: (fn) => i.addEventListener("change", fn) };
+  }
   if (c.t === "bool") { const i = h("input", { type: "checkbox", id }); i.checked = !!valore; return { el: h("div", { class: "campo" }, h("label", { for: id, class: "spunta" }, i, " " + c.e)), leggi: () => i.checked }; }
   if (c.t === "righe") { const i = h("textarea", { id, rows: Math.min(8, Math.max(3, (c.max || 4))) }); i.value = (valore || []).join("\n"); return { el: riga(i), leggi: () => i.value.split("\n").slice(0, c.max || 10) }; }
   if (c.t === "link") {
@@ -670,7 +688,16 @@ function campoModulo(c, valore, idBase) {
       contenitore.replaceChildren(...voci.map((voce, n) => {
         const parti = c.campi.map((sc) => campoModulo(sc, valoreCampo(sc, voce.dati), idBase + "-" + c.k + n));
         voce.parti = parti;
-        const titolo = (voce.dati.etichetta || voce.dati.eyebrow || (voce.dati.righe || [])[0] || c.voce) + "";
+        // campi che compaiono solo per certi tipi di blocco
+        const posTipo = c.campi.findIndex((sc) => sc.k === "tipo" && sc.t === "scelta");
+        const aggiorna = () => {
+          if (posTipo < 0) return;
+          const tipo = parti[posTipo].leggi();
+          c.campi.forEach((sc, i) => { if (sc.mostra_se && parti[i].el) parti[i].el.style.display = sc.mostra_se.includes(tipo) ? "" : "none"; });
+        };
+        if (posTipo >= 0) { parti[posTipo].su(aggiorna); aggiorna(); }
+        const tipoEt = posTipo >= 0 ? (c.campi[posTipo].opzioni.find(([v]) => v === voce.dati.tipo) || [])[1] : "";
+        const titolo = (tipoEt ? tipoEt + (voce.dati.titolo ? " · " : "") : "") + (voce.dati.etichetta || voce.dati.eyebrow || (voce.dati.righe || [])[0] || voce.dati.titolo || voce.dati.nome || (tipoEt ? "" : c.voce));
         return h("div", { class: "voce-elenco" },
           h("div", { class: "voce-testa" }, h("strong", {}, (n + 1) + ". " + titolo),
             h("span", {}, h("button", { type: "button", class: "btn sec piccolo", disabled: n === 0, onclick: () => { leggiTutto(); [voci[n - 1], voci[n]] = [voci[n], voci[n - 1]]; disegna(); } }, h("span", {}, "↑")), " ",
@@ -684,7 +711,7 @@ function campoModulo(c, valore, idBase) {
     return { el: h("div", { class: "campo" }, h("label", {}, c.e), contenitore,
       h("p", {}, h("button", { type: "button", class: "btn sec piccolo", onclick: () => {
         leggiTutto();
-        const nuova = Object.fromEntries(c.campi.map((sc) => [sc.k, sc.t === "bool" ? true : sc.t === "righe" ? ["", "", "", ""] : sc.k === "id" ? "v" + Date.now().toString(36) : sc.k === "k" ? "man" : ""]));
+        const nuova = Object.fromEntries(c.campi.map((sc) => [sc.k, sc.k === "id" ? "v" + Date.now().toString(36) : sc.k === "k" ? "man" : sc.d !== undefined && sc.t !== "elenco" ? JSON.parse(JSON.stringify(sc.d)) : sc.t === "scelta" ? sc.opzioni[0][0] : sc.t === "bool" ? true : sc.t === "righe" ? ["", "", "", ""] : sc.t === "elenco" ? [] : ""]));
         voci.push({ dati: nuova }); disegna();
       } }, h("span", {}, "+ Aggiungi")))),
     leggi: () => { leggiTutto(); return voci.map((v) => v.dati); } };
@@ -716,6 +743,224 @@ async function vistaPagina(corpo) {
         try { await salva(); await api("contenuti-pubblica", { nota }); msg.replaceChildren(messaggio("Pubblicato: il sito è aggiornato.", true)); setTimeout(disegna, 900); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
       } }, h("span", {}, "Salva e pubblica")), " ",
       r.modificato && h("button", { type: "button", class: "btn pericolo", onclick: async () => { if (confirm("Scartare tutte le modifiche non pubblicate (di tutte le sezioni)?")) { await api("contenuti-scarta", {}); disegna(); } } }, h("span", {}, "Scarta le modifiche")))));
+}
+
+// ---------- panoramica (la prima schermata) ----------
+const ET_SQUADRA = { c: "Serie C maschile", f: "Prima Divisione femminile", gm: "Giovanili maschili", gf: "Giovanili femminili", mini: "Minivolley" };
+const NOMI_PAGINA = { "/": "Homepage", "/squadre.html": "Squadre", "/dal-1976.html": "Dal 1976", "/partite-risultati.html": "Partite e risultati", "/galleria.html": "Galleria", "/il-club.html": "Il club", "/sponsor.html": "Sponsor", "/contatti.html": "Contatti", "/serie-c-maschile.html": "Serie C maschile", "/prima-divisione-femminile.html": "Prima Divisione femminile", "/giovanili-maschili.html": "Giovanili maschili", "/giovanili-femminili.html": "Giovanili femminili", "/minivolley.html": "Minivolley" };
+const GIORNI_BREVI = (iso) => { const d = new Date(iso + "T12:00:00"); return d.getDate() + " " + d.toLocaleDateString("it-IT", { month: "short" }).replace(".", ""); };
+const sigla = (nome) => (/foiano/i.test(nome) ? "Foiano" : nome.replace(/\s+/g, " ").trim().toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()));
+const titoloGara = (g) => sigla(g.home) + " – " + sigla(g.away);
+
+function quandoRelativo(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const min = Math.round((Date.now() - d.getTime()) / 60000);
+  if (min < 2) return "adesso";
+  if (min < 60) return min + " minuti fa";
+  if (min < 60 * 24) return Math.round(min / 60) + " ore fa";
+  if (min < 60 * 24 * 7) return Math.round(min / 1440) + " giorni fa";
+  return d.toLocaleDateString("it-IT");
+}
+
+function esitoFoiano(g) {
+  if (!g.score) return "";
+  const [a, b] = g.score.split("–").map(Number);
+  const casa = /foiano/i.test(g.home);
+  return (casa ? a > b : b > a) ? "V" : "P";
+}
+
+const ICONE_DASH = {
+  notizia: "M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5",
+  foto: "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15 9h.01",
+  gara: "M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4",
+  rose: "M9 11a3 3 0 100-6 3 3 0 000 6z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 010 5.5 M18 20c0-2.5-1-4.4-2.6-5.3",
+};
+function iconaSvg(chiave) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.7");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("stroke-linecap", "round");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", ICONE_DASH[chiave]);
+  svg.appendChild(path);
+  return svg;
+}
+
+async function vistaPanoramica(corpo) {
+  corpo.replaceChildren(h("div", { class: "caricamento" }, "Carico la panoramica…"));
+  const sicuro = (p, d) => p.catch(() => d);
+  const [{ partite }, fipav, albumR, cont, att, pag, stat] = await Promise.all([
+    sicuro(api("partite"), { partite: [] }), partiteFipav(), sicuro(api("album"), { album: [], da_importare: 0 }),
+    sicuro(api("contenuti"), { modificato: false, pubblicato: {} }), sicuro(api("attivita"), { voci: [] }),
+    sicuro(api("pagine"), { pagine: [] }), sicuro(api("statistiche"), { giorni: {}, oggi: "" }),
+  ]);
+  const oggi = new Date().toISOString().slice(0, 10);
+  const corretti = new Set(partite.map((g) => g.id));
+  const gare = partite.concat(fipav.filter((g) => !corretti.has(g.id)));
+  const poi = (g) => g.date + " " + (g.time || "00:00");
+  const prossime = gare.filter((g) => g.status !== "played" && g.date >= oggi).sort((a, b) => poi(a).localeCompare(poi(b)));
+  const giocate = gare.filter((g) => g.status === "played").sort((a, b) => poi(b).localeCompare(poi(a)));
+  const prossima = prossime[0];
+  const stagione = (() => { const d = new Date(); const a = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return a + " / " + String(a + 1).slice(2); })();
+
+  // ---- da completare (cose vere, ricavate dai dati) ----
+  const compiti = [];
+  const senzaRis = partite.filter((g) => g.status !== "played" && g.date < oggi);
+  if (senzaRis.length) compiti.push([senzaRis.length === 1 ? "Inserisci il risultato" : "Inserisci " + senzaRis.length + " risultati", titoloGara(senzaRis[0]) + " · " + ET_SQUADRA[senzaRis[0].team], () => vaiA("calendario")]);
+  if (prossima && (!prossima.time || !prossima.venue)) compiti.push(["Conferma la prossima gara", (ET_SQUADRA[prossima.team] || "") + " · manca " + (!prossima.time ? "l’orario" : "la palestra"), () => vaiA("calendario")]);
+  if (cont.modificato) compiti.push(["Pubblica le modifiche alle pagine", "Hai modifiche in bozza non ancora online", () => vaiA("versioni")]);
+  const incompleti = albumR.album.filter((a) => a.published && (!annoDi(a) || !a.team || a.team === "altro"));
+  if (incompleti.length) compiti.push(["Completa " + incompleti.length + " album", "Mancano anno o squadra", () => vaiA("elenco")]);
+  if (albumR.da_importare) compiti.push(["Importa gli album già presenti", albumR.da_importare + " album da gestire dal backoffice", () => vaiA("elenco")]);
+  if (!((cont.pubblicato || {}).sponsor?.partner || []).length) compiti.push(["Inserisci i logo degli sponsor", "Pagina Sponsor · partner del club", () => vaiA("pagina:sponsor")]);
+  const bozzePagine = pag.pagine.filter((p) => !p.pubblicata);
+  if (bozzePagine.length) compiti.push(["Pubblica «" + bozzePagine[0].titolo + "»", "Pagina nuova ancora in bozza", () => { vista = { nome: "pagina-libera", id: bozzePagine[0].id }; disegna(); }]);
+
+  // ---- riquadri ----
+  const hero = h("div", { class: "dash-hero" },
+    prossima ? [
+      h("small", {}, (ET_SQUADRA[prossima.team] || "").toUpperCase() + "  /  " + GIORNI_BREVI(prossima.date).toUpperCase() + (prossima.time ? " · " + prossima.time : "")),
+      h("h2", {}, titoloGara(prossima).toUpperCase().replace(" – ", " – ") + "."),
+      h("button", { class: "dash-bianco", onclick: () => vaiA("calendario") }, "Gestisci partita ↗"),
+    ] : [
+      h("small", {}, "STAGIONE " + stagione),
+      h("h2", {}, "NESSUNA PARTITA IN PROGRAMMA."),
+      h("button", { class: "dash-bianco", onclick: () => vaiA("calendario-nuova") }, "+ Aggiungi una gara"),
+    ],
+    h("img", { src: "/assets/immagini/giocatore-schiacciata.webp", alt: "" }));
+  const daFare = h("article", { class: "dash-card" }, h("h3", {}, "Da completare"),
+    compiti.length ? compiti.slice(0, 5).map(([t, sub, fn], i) => h("button", { class: "dash-riga", onclick: fn },
+      h("b", { class: "dash-num" }, String(i + 1).padStart(2, "0")), h("span", {}, h("strong", {}, t), h("small", {}, sub)), h("em", {}, "↗")))
+      : h("p", { class: "dash-vuoto" }, "Tutto in ordine: non c’è niente da completare."));
+  const tile = (classe, icona, testo, fn) => h("button", { class: "dash-tile " + classe, onclick: fn }, iconaSvg(icona), h("em", {}, "↗"), h("strong", {}, testo));
+  const tiles = h("div", { class: "dash-tiles" },
+    tile("", "notizia", "Scrivi notizia", () => vaiA("pagina:news")),
+    tile("giallo", "foto", "Carica foto", () => vaiA("nuovo-album")),
+    tile("rosa", "gara", "Aggiorna gara", () => vaiA("calendario")),
+    tile("scuro", "rose", "Gestisci rose", () => vaiA("pagina:squadra_c")));
+
+  // ---- statistiche ----
+  const periodo = h("select", { "aria-label": "Periodo" }, [["7", "Ultimi 7 giorni"], ["30", "Ultimi 30 giorni"], ["90", "Ultimi 90 giorni"]].map(([v, e]) => h("option", { value: v }, e)));
+  const grafico = h("div", { class: "dash-stat" });
+  const disegnaStat = () => {
+    const n = Number(periodo.value);
+    const giorni = [];
+    for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); giorni.push(d.toISOString().slice(0, 10)); }
+    const dati = giorni.map((g) => stat.giorni[g] || { visite: 0, mobile: 0, visitatori: 0, pagine: {} });
+    const somma = (k) => dati.reduce((t, x) => t + (x[k] || 0), 0);
+    const visite = somma("visite");
+    if (!Object.keys(stat.giorni).length) { grafico.replaceChildren(h("p", { class: "dash-vuoto" }, "Il contatore è appena partito: i primi numeri compariranno dopo le prime visite al sito.")); return; }
+    const pagine = {};
+    dati.forEach((x) => Object.entries(x.pagine || {}).forEach(([k, v]) => { pagine[k] = (pagine[k] || 0) + v; }));
+    const top = Object.entries(pagine).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const max = Math.max(1, ...dati.map((x) => x.visite));
+    const W = 600, H = 150;
+    const punti = dati.map((x, i) => [(i / Math.max(1, dati.length - 1)) * W, H - 10 - (x.visite / max) * (H - 30)]);
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("class", "dash-linea"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Visite giornaliere");
+    const area = document.createElementNS(ns, "polygon"); area.setAttribute("points", "0," + H + " " + punti.map((p) => p.join(",")).join(" ") + " " + W + "," + H); area.setAttribute("class", "area");
+    const linea = document.createElementNS(ns, "polyline"); linea.setAttribute("points", punti.map((p) => p.join(",")).join(" ")); linea.setAttribute("class", "linea");
+    svg.append(area, linea);
+    const num = (t, v) => h("div", {}, h("small", {}, t), h("strong", {}, v));
+    const fmt = (v) => v.toLocaleString("it-IT");
+    grafico.replaceChildren(
+      h("div", { class: "dash-stat-sx" },
+        h("div", { class: "dash-numeri" }, num("Visite", fmt(visite)), num("Visitatori", fmt(somma("visitatori"))), num("Pagine viste", fmt(visite)), num("Da mobile", visite ? Math.round((somma("mobile") / visite) * 100) + "%" : "–")),
+        svg, h("div", { class: "dash-assi" }, h("small", {}, dataIt(giorni[0]).replace(/ \d{4}$/, "")), h("small", {}, "Visite giornaliere"), h("small", {}, dataIt(giorni[giorni.length - 1]).replace(/ \d{4}$/, "")))),
+      h("div", { class: "dash-top" }, h("h3", {}, "Pagine più viste"),
+        top.length ? top.map(([k, v]) => h("div", { class: "dash-barra" }, h("div", {}, h("span", {}, NOMI_PAGINA[k] || k), h("b", {}, Math.round((v / visite) * 100) + "%")), h("i", {}, h("u", { style: "width:" + Math.round((v / visite) * 100) + "%" })))) : h("p", { class: "dash-vuoto" }, "Nessuna visita in questo periodo.")));
+  };
+  periodo.addEventListener("change", disegnaStat);
+  const statCard = h("article", { class: "dash-card" }, h("div", { class: "dash-testa" }, h("h3", {}, "Statistiche di navigazione"), periodo), grafico,
+    h("p", { class: "aiuto" }, "Conteggio anonimo fatto dal tuo sito: nessun cookie e nessun dato personale. I visitatori sono contati con un codice che cambia ogni giorno."));
+  disegnaStat();
+
+  // ---- dal campo ----
+  const filtro = h("select", { "aria-label": "Squadra" }, [h("option", { value: "" }, "Tutte le squadre")].concat(Object.entries(ET_SQUADRA).map(([k, v]) => h("option", { value: k }, v))));
+  const dalCampo = h("div", { class: "dash-doppio" });
+  const disegnaCampo = () => {
+    const t = filtro.value;
+    const filtra = (l) => l.filter((g) => !t || g.team === t).slice(0, 5);
+    const riga = (g, destra) => h("div", { class: "dash-gara" }, h("span", { class: "dash-data" }, GIORNI_BREVI(g.date)), h("div", {}, h("strong", {}, titoloGara(g)), h("small", {}, ET_SQUADRA[g.team] || "")), destra);
+    const pross = filtra(prossime), ris = filtra(giocate);
+    dalCampo.replaceChildren(
+      h("article", { class: "dash-card" }, h("h3", {}, "Prossime partite"), pross.length ? pross.map((g) => riga(g, h("span", { class: "dash-pill" }, g.time || "da definire"))) : h("p", { class: "dash-vuoto" }, "Nessuna partita in programma.")),
+      h("article", { class: "dash-card" }, h("h3", {}, "Ultimi risultati"), ris.length ? ris.map((g) => { const e = esitoFoiano(g); return riga(g, h("span", { class: "dash-pill " + (e === "V" ? "v" : e === "P" ? "p" : "") }, (g.score || "") + " " + e)); }) : h("p", { class: "dash-vuoto" }, "Ancora nessun risultato."),
+        h("p", { class: "aiuto" }, "V = vittoria Foiano · P = sconfitta")));
+  };
+  filtro.addEventListener("change", disegnaCampo);
+  disegnaCampo();
+
+  // ---- ultime modifiche ----
+  const ultime = att.voci.filter((x) => x.azione !== "Accesso").slice(0, 5);
+  const modifiche = h("article", { class: "dash-card" }, h("h3", {}, "Ultime modifiche"),
+    ultime.length ? ultime.map((x) => h("div", { class: "dash-riga fermo" }, h("span", {}, h("strong", {}, x.azione), h("small", {}, (x.dettaglio ? x.dettaglio + " · " : "") + x.chi)), h("em", { class: "dash-quando" }, quandoRelativo(x.quando)))) : h("p", { class: "dash-vuoto" }, "Ancora nessuna attività."),
+    h("p", {}, h("button", { class: "link", onclick: () => vaiA("attivita") }, "Tutto il registro attività")));
+
+  // ---- nuovo contenuto ----
+  const voci = [["Nuova notizia", () => vaiA("pagina:news")], ["Nuovo album", () => vaiA("nuovo-album")], ["Nuova partita", () => vaiA("calendario-nuova")], ["Nuova pagina", () => { vista = { nome: "pagina-libera", id: "" }; disegna(); }]];
+  const tendina = h("div", { class: "dash-tendina", hidden: true }, voci.map(([t, fn]) => h("button", { onclick: fn }, t)));
+  const nuovo = h("div", { class: "dash-nuovo" }, h("button", { class: "btn", onclick: () => { tendina.hidden = !tendina.hidden; } }, h("span", {}, "+ Nuovo contenuto")), tendina);
+  const nome = sessione.utente.nome || "";
+  const iniziali = nome.split(/\s+/).map((x) => x[0] || "").join("").slice(0, 2).toUpperCase();
+
+  corpo.replaceChildren(
+    h("div", { class: "dash-testa-pagina" }, h("div", {}, h("small", { class: "dash-stagione" }, "STAGIONE " + stagione), h("h1", {}, "Ciao, " + (nome.split(" ")[0] || ""))), h("div", { class: "dash-destra" }, nuovo, h("i", { class: "dash-avatar", "aria-hidden": "true" }, iniziali))),
+    h("div", { class: "dash-griglia" }, hero, daFare), tiles, statCard,
+    h("h2", { class: "dash-titolo" }, "Dal campo.", filtro), dalCampo, modifiche);
+}
+
+// ---------- nuove pagine con blocchi ----------
+async function vistaPagine(corpo) {
+  const r = await api("pagine");
+  const msg = h("div");
+  corpo.replaceChildren(msg, h("div", { class: "pannello" }, h("h2", {}, "Nuove pagine"),
+    h("p", { class: "aiuto" }, "Crea pagine nuove (per esempio «Iscrizioni», «Regolamento», «Eventi»): scegli i blocchi, la pagina ha un indirizzo pulito, compare nel menu e nella mappa del sito per Google."),
+    !r.pronto && h("p", { class: "no" }, "Mancano alcuni file del sito: carica l’ultimo ZIP del sito prima di pubblicare pagine nuove."),
+    r.pagine.length ? h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Pagina"), h("th", {}, "Indirizzo"), h("th", {}, "Stato"), h("th", {}, "Menu"), h("th", {}, "")),
+      r.pagine.map((p) => h("tr", {},
+        h("td", {}, h("strong", {}, p.titolo)),
+        h("td", {}, "/" + p.slug + ".html"),
+        h("td", { class: p.pubblicata ? "si" : "no" }, p.pubblicata ? "Pubblicata" : "In bozza"),
+        h("td", {}, p.nel_menu ? "sì" : "no"),
+        h("td", {},
+          h("button", { class: "btn sec piccolo", onclick: () => { vista = { nome: "pagina-libera", id: p.id }; disegna(); } }, h("span", {}, "Modifica")), " ",
+          h("a", { class: "btn sec piccolo", href: p.pubblicata ? "/" + p.slug + ".html" : "/pagina.html?slug=" + encodeURIComponent(p.slug) + "&anteprima=1", target: "_blank", rel: "noopener" }, h("span", {}, p.pubblicata ? "Apri ↗" : "Anteprima ↗")), " ",
+          h("button", { class: "btn pericolo piccolo", onclick: async () => { if (!confirm("Eliminare la pagina «" + p.titolo + "»? Il suo indirizzo smette di funzionare.")) return; try { await api("pagina-elimina", { id: p.id }); disegna(); } catch (err) { msg.replaceChildren(messaggio(err.message)); } } }, h("span", {}, "Elimina"))))))
+      : h("p", {}, "Ancora nessuna pagina."),
+    h("p", {}, h("button", { class: "btn", onclick: () => { vista = { nome: "pagina-libera", id: "" }; disegna(); } }, h("span", {}, "+ Nuova pagina")))));
+}
+
+async function vistaPaginaLibera(corpo) {
+  const r = await api("pagine");
+  const esistente = r.pagine.find((p) => p.id === vista.id) || {};
+  const msg = h("div");
+  const parti = r.schema.map((c) => campoModulo(c, valoreCampo(c, esistente), "pl"));
+  const leggi = () => Object.fromEntries(r.schema.map((c, i) => [c.k, parti[i].leggi()]));
+  let idCorrente = esistente.id || "";
+  const salva = async (pubblica) => {
+    const dati = leggi();
+    dati.id = idCorrente;
+    if (pubblica !== undefined) dati.pubblicata = pubblica;
+    const ris = await api("pagina-salva", { pagina: dati });
+    idCorrente = ris.pagina.id;
+    vista = { nome: "pagina-libera", id: idCorrente };
+    return ris.pagina;
+  };
+  corpo.replaceChildren(h("form", { class: "pannello", onsubmit: (e) => e.preventDefault() },
+    h("h2", {}, esistente.id ? "Modifica pagina" : "Nuova pagina"),
+    h("p", { class: "aiuto" }, "La pagina è visibile solo se è «pubblicata». Prima puoi controllarla con l’anteprima (serve aver fatto l’accesso qui). I blocchi si riordinano con le frecce."),
+    parti.map((x) => x.el), msg,
+    h("p", {},
+      h("button", { type: "button", class: "btn", onclick: async () => { try { const p = await salva(); msg.replaceChildren(messaggio("Salvata" + (p.pubblicata ? " e online: /" + p.slug + ".html" : " in bozza") + ".", true)); } catch (err) { msg.replaceChildren(messaggio(err.message)); } } }, h("span", {}, "Salva")), " ",
+      h("button", { type: "button", class: "btn sec", onclick: async () => { try { const p = await salva(); window.open(p.pubblicata ? "/" + p.slug + ".html" : "/pagina.html?slug=" + encodeURIComponent(p.slug) + "&anteprima=1", "_blank", "noopener"); } catch (err) { msg.replaceChildren(messaggio(err.message)); } } }, h("span", {}, "Salva e guarda")), " ",
+      h("button", { type: "button", class: "btn sec", onclick: () => { vista = { nome: "pagine" }; disegna(); } }, h("span", {}, "← Torna all’elenco")))));
 }
 
 async function vistaVersioni(corpo) {

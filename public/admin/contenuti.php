@@ -77,6 +77,11 @@ function pulisci_campi(array $campi, $dati): array
             case 'bool':
                 $out[$k] = (bool)$v;
                 break;
+            case 'scelta': {
+                $ammessi = array_map(fn($o) => $o[0], $c['opzioni'] ?? []);
+                $out[$k] = in_array($v, $ammessi, true) ? $v : ($ammessi[0] ?? '');
+                break;
+            }
             case 'righe':
                 $out[$k] = array_values(array_map(fn($r) => testo_pulito((string)$r, 300), array_slice(is_array($v) ? $v : [], 0, (int)($c['max'] ?? 10))));
                 break;

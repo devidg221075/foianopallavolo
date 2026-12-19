@@ -25,4 +25,6 @@ Decisioni prese con il committente:
 ## Stato tappe
 - Tappa 1 (2.2.0): Home·slider, menu, footer, Contatti, contatti del club.
 - Tappa 2 (2.4.0): Il club, Dal 1976, Notizie (rassegna stampa, `useNews`), contatti nelle finestre/fascia rossa da «Contatti del club».
-- Tappa 3: pagine squadre e Sponsor. Tappa 4: nuove pagine con blocchi.
+- Tappa 3 (2.5.0): pagine squadre (testi, foto, rosa, staff) e Sponsor (loghi partner).
+- Tappa 4 (2.5.0): nuove pagine con blocchi (`pagine.php`, `pagina-avvio.js/css` generati dalla build, `/nome.html` scritto dal backoffice, menu e sitemap automatici).
+- Panoramica (2.5.0): schermata iniziale ispirata al mock-up; statistiche anonime con `public/api/visita.php` (dati in `admin/dati/statistiche.json`).

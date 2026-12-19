@@ -104,3 +104,112 @@ a.btn{display:inline-block;text-decoration:none}
 .voce-testa{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .stato-bozza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .stato-bozza .no{color:#a00;font-weight:600}.stato-bozza .si{color:var(--ok);font-weight:600}
+
+/* ===== Nuova veste (mock-up Dashboard V2): menu scuro, riquadri morbidi, panoramica ===== */
+body{background:#f6f6f7}
+h1,h2,h3{letter-spacing:-.035em}
+.btn{transform:none;border-radius:10px}
+.btn>span{transform:none}
+.btn.sec,.btn.pericolo{border-radius:10px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=url],input[type=number],input[type=time],select,textarea{border-radius:10px;border-color:#dcdce0}
+.pannello,.scheda,.voce-elenco,.login{border-radius:18px;border:0;box-shadow:0 4px 20px #18182708}
+.voce-elenco{border:1px solid #ececf0;box-shadow:none;border-radius:14px}
+.login{border-top:0}
+.tag{border-radius:7px}
+.struttura{grid-template-columns:230px 1fr;min-height:100vh;background:#f6f6f7}
+.barra{display:none}
+.menu{background:#252527;color:#fff;border:0;padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.menu .marca{display:flex;align-items:center;gap:10px;margin:0 6px 30px;font-family:Poppins,sans-serif;font-weight:700;font-size:15px;line-height:1;letter-spacing:-.02em}
+.menu .marca img{width:54px;height:54px;object-fit:contain;border-radius:6px}
+.menu .gruppo{margin-bottom:16px}
+.menu .gruppo>p{color:#9a9aa1;font-size:11px;letter-spacing:.14em;margin:0 0 6px 10px}
+.menu .voce{border-left:0;border-radius:10px;color:#ddd;font-weight:600;padding:10px 12px;text-decoration:none;display:flex}
+.menu button.voce:hover,.menu a.voce:hover{background:#34343a;color:#fff}
+.menu .voce.attiva{background:var(--red);color:#fff;border-left:0}
+.menu-fondo{margin-top:auto;padding-top:18px;border-top:1px solid #3a3a40;display:grid;gap:2px}
+.menu-fondo .voce{background:none;border:0;cursor:pointer;text-align:left;font-size:14px}
+.menu-fondo .utente-menu{color:#9a9aa1;font-weight:500;font-size:13px;cursor:default}
+.contenuto main{max-width:1180px;padding:30px 4% 70px;margin:0 auto}
+.pie{background:transparent;border-top:1px solid #e2e2e6}
+@media(max-width:800px){
+  .barra{display:flex}
+  .struttura{grid-template-columns:1fr}
+  .menu{position:static;height:auto;flex-direction:row;overflow-x:auto;gap:8px;padding:10px;align-items:center}
+  .menu .marca,.menu .gruppo>p,.menu-fondo{display:none}
+  .menu .gruppo{margin:0;display:flex;gap:4px;flex-shrink:0}
+  .menu .voce{white-space:nowrap;padding:8px 12px}
+}
+/* panoramica */
+.caricamento{padding:60px;text-align:center;color:var(--muted)}
+.dash-testa-pagina{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.dash-stagione{font-weight:800;letter-spacing:.16em;font-size:11px;color:var(--ink)}
+.dash-testa-pagina h1{font-size:clamp(32px,4vw,44px);margin-top:6px}
+.dash-testa-pagina h1::after{content:".";color:var(--red)}
+.dash-destra{display:flex;align-items:center;gap:14px}
+.dash-avatar{font-style:normal;border-radius:50%;background:#ffe5e5;color:#aa2228;font-weight:800;width:44px;height:44px;display:grid;place-items:center;font-size:14px}
+.dash-nuovo{position:relative}
+.dash-tendina{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:14px;box-shadow:0 10px 30px #18182722;padding:6px;z-index:5;min-width:190px;display:grid}
+.dash-tendina[hidden]{display:none}
+.dash-tendina button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+.dash-tendina button:hover{background:var(--pale)}
+.dash-griglia{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;margin-bottom:22px}
+.dash-hero{position:relative;overflow:hidden;border-radius:20px;background:var(--red);color:#fff;padding:34px;min-height:290px;isolation:isolate}
+.dash-hero::before{content:"";position:absolute;inset:-50% -6% -50% 62%;border:3px solid #ffffff99;transform:skew(-31deg);z-index:-2}
+.dash-hero img{position:absolute;height:128%;right:2%;top:4%;z-index:-1;max-width:44%;object-fit:contain;object-position:top}
+.dash-hero small{display:block;color:#fff;font-weight:800;letter-spacing:.14em;font-size:11px;margin:0 0 16px}
+.dash-hero h2{font-size:clamp(30px,3.6vw,54px);line-height:.96;letter-spacing:-.06em;max-width:62%}
+.dash-bianco{margin-top:26px;background:#fff;color:#29292d;border:0;border-radius:10px;padding:13px 19px;font-weight:700;cursor:pointer}
+.dash-card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 4px 20px #18182706;margin-bottom:22px}
+.dash-griglia .dash-card{margin-bottom:0}
+.dash-card h3{font-size:22px;margin-bottom:12px}
+.dash-vuoto{color:var(--muted);font-size:14px;margin:8px 0}
+.dash-riga{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-bottom:1px solid #8882;padding:14px 0;text-align:left;cursor:pointer;font-weight:650}
+.dash-riga:last-of-type{border-bottom:0}
+.dash-riga.fermo{cursor:default}
+.dash-riga span{flex:1;display:block}
+.dash-riga small{display:block;color:#73737e;font-size:13px;font-weight:450;margin-top:3px}
+.dash-riga em{font-style:normal;color:var(--red);font-weight:800}
+.dash-riga .dash-quando{color:#73737e;font-weight:500;font-size:12px}
+.dash-num{font:700 18px Poppins,sans-serif;color:var(--red);background:#fff0f0;border-radius:11px;padding:10px;min-width:46px;text-align:center}
+.dash-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.dash-tile{position:relative;text-align:left;border:0;border-radius:18px;padding:21px;background:#fff;cursor:pointer;box-shadow:0 4px 20px #18182706;color:var(--ink);min-height:100px}
+.dash-tile svg{width:28px;display:block}
+.dash-tile em{position:absolute;right:20px;top:18px;font-style:normal;font-weight:800;color:var(--red);font-size:18px}
+.dash-tile strong{display:block;margin-top:14px;font:700 18px Poppins,sans-serif;letter-spacing:-.04em}
+.dash-tile.giallo{background:#ffdf80}
+.dash-tile.rosa{background:#ffd9d9}
+.dash-tile.scuro{background:#28282b;color:#fff}
+.dash-tile.scuro em{color:#fff}
+.dash-testa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dash-testa select{width:auto}
+.dash-stat{display:grid;grid-template-columns:1.6fr 1fr;gap:4%;margin-top:6px}
+.dash-numeri{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.dash-numeri small{display:block;color:#73737e;font-size:13px}
+.dash-numeri strong{display:block;font:700 26px Poppins,sans-serif;letter-spacing:-.05em}
+.dash-linea{width:100%;height:150px;display:block}
+.dash-linea .linea{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.dash-linea .area{fill:#c1272d18}
+.dash-assi{display:flex;justify-content:space-between;color:#73737e;font-size:12px}
+.dash-top h3{font-size:18px;margin:0 0 12px}
+.dash-barra{margin-bottom:12px;font-size:13px}
+.dash-barra>div{display:flex;justify-content:space-between;margin-bottom:5px}
+.dash-barra b{color:var(--red)}
+.dash-barra i{display:block;height:6px;border-radius:4px;background:#eee}
+.dash-barra u{display:block;height:100%;background:var(--red);border-radius:4px}
+.dash-titolo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:34px 0 14px;font-size:34px}
+.dash-titolo::first-line{color:inherit}
+.dash-titolo select{width:auto;font-size:13px}
+.dash-doppio{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.dash-gara{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #8882;font-weight:650}
+.dash-gara:last-of-type{border-bottom:0}
+.dash-gara>div{flex:1}
+.dash-gara small{display:block;color:#73737e;font-weight:450;font-size:13px}
+.dash-data{color:#73737e;font-size:13px;min-width:48px;font-weight:600}
+.dash-pill{font-size:12px;font-weight:700;background:#f0f0f2;border-radius:7px;padding:6px 10px;white-space:nowrap}
+.dash-pill.v{background:#def6ea;color:#136847}
+.dash-pill.p{background:#fde0e0;color:#a00}
+@media(max-width:1000px){.dash-griglia,.dash-doppio,.dash-stat{grid-template-columns:1fr}.dash-tiles{grid-template-columns:1fr 1fr}.dash-hero h2{max-width:60%}}
+@media(max-width:600px){.dash-numeri{grid-template-columns:1fr 1fr}.dash-hero{padding:24px;min-height:230px}.dash-hero img{max-width:40%}}
+.dash-card button.link{background:none;border:0;color:var(--red);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;margin-top:6px}
+.menu .voce{padding:8px 12px}
+.dash-titolo{flex-wrap:wrap}

@@ -1,4 +1,5 @@
 import { TEAM_SLUGS } from "../data/teams";
+import { isFreePage } from "./pagine";
 
 export function matchesUrl(teamId = "", view = "calendario") {
   const params = new URLSearchParams();
@@ -43,7 +44,10 @@ export const isGalleryPage = /\/galleria(?:\.html)?\/?$/.test(
   location.pathname,
 );
 
+export { isFreePage };
+
 export const isInnerPage =
+  isFreePage ||
   isTeamsPage ||
   !!currentTeamId ||
   isHistoryPage ||

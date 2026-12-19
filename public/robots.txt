@@ -4,3 +4,4 @@ Disallow: /admin/
 
 Sitemap: https://www.foianopallavolo.it/sitemap.xml
 Sitemap: https://www.foianopallavolo.it/galleria-dati/sitemap-album.xml
+Sitemap: https://www.foianopallavolo.it/contenuti-dati/sitemap-pagine.xml

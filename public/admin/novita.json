@@ -1,6 +1,18 @@
 {
-  "versione": "2.4.0",
+  "versione": "2.5.0",
   "voci": [
+    {
+      "versione": "2.5.0",
+      "data": "2026-12-19",
+      "titolo": "Nuova panoramica, pagine delle squadre, Sponsor, nuove pagine e statistiche",
+      "dettagli": [
+        "Nuova schermata iniziale «Panoramica»: prossima partita, cose da completare, scorciatoie, statistiche di navigazione, partite e risultati con filtro per squadra, ultime modifiche. Menu laterale scuro e riquadri morbidi, sul modello del mock-up.",
+        "Squadre e rose: testi e foto delle 5 pagine squadra; per Serie C e Prima Divisione anche rosa (aggiungi atleti con foto semplice, nome, ruolo, numero) e staff.",
+        "Pagina Sponsor modificabile, con i loghi dei partner (e link al loro sito).",
+        "Nuove pagine: crea pagine con blocchi (testo, foto e testo, foto grande, galleria, schede, video YouTube, citazione, banda rossa, elenco). Indirizzo pulito /nome.html, menu automatico, mappa del sito per Google, anteprima prima di pubblicare.",
+        "Statistiche di navigazione anonime: nessun cookie, nessun dato personale, restano sul tuo server."
+      ]
+    },
     {
       "versione": "2.4.0",
       "data": "2026-12-19",

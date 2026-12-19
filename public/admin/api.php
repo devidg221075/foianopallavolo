@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/lavoro.php';
 require __DIR__ . '/contenuti.php';
+require __DIR__ . '/pagine.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -486,7 +487,7 @@ switch ($azione) {
 
     case 'bozza-anteprima':
         // usata dall'anteprima del sito (/?anteprima=1) da chi ha fatto l'accesso
-        rispondi((object)contenuti_bozza());
+        rispondi((object)(contenuti_bozza() + ['_pagine' => leggi_pagine()['pagine']]));
 
     case 'contenuti-salva': {
         try {
@@ -523,6 +524,35 @@ switch ($azione) {
             }
         }
         errore('Versione non trovata.');
+    }
+
+    case 'statistiche': {
+        $d = leggi_json(DATI . '/statistiche.json', ['giorni' => []]);
+        $giorni = $d['giorni'] ?? [];
+        $out = [];
+        foreach ($giorni as $giorno => $x) {
+            $out[$giorno] = ['visite' => (int)($x['visite'] ?? 0), 'mobile' => (int)($x['mobile'] ?? 0), 'visitatori' => isset($x['uniq']) ? count($x['uniq']) : (int)($x['visitatori'] ?? 0), 'pagine' => $x['pagine'] ?? (object)[]];
+        }
+        rispondi(['giorni' => (object)$out, 'oggi' => date('Y-m-d')]);
+    }
+
+    case 'pagine':
+        rispondi(['pagine' => leggi_pagine()['pagine'], 'schema' => pagine_schema(), 'pronto' => is_file(SITE_ROOT . '/pagina-avvio.js')]);
+
+    case 'pagina-salva': {
+        try {
+            $p = salva_pagina_libera(is_array($in['pagina'] ?? null) ? $in['pagina'] : []);
+        } catch (InvalidArgumentException | RuntimeException $e) {
+            errore($e->getMessage());
+        }
+        registra_attivita('Pagina salvata', $p['titolo'] . ' (/' . $p['slug'] . '.html' . (empty($p['pubblicata']) ? ', in bozza' : '') . ')');
+        rispondi(['ok' => true, 'pagina' => $p]);
+    }
+
+    case 'pagina-elimina': {
+        elimina_pagina_libera($testo('id', 30));
+        registra_attivita('Pagina eliminata', $testo('id', 30));
+        rispondi(['ok' => true]);
     }
 
     case 'foto-contenuto': {

@@ -79,3 +79,88 @@
     transform: none;
   }
 }
+
+/* Atleti aggiunti dal backoffice (foto semplice con nome) e staff */
+.roster-semplice .roster-nome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 12px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  color: #fff;
+  display: grid;
+  gap: 2px;
+}
+.roster-semplice .roster-nome strong {
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.roster-semplice .roster-nome small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.roster-num {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  text-shadow: 2px 2px 0 var(--red);
+}
+.roster-staff {
+  margin-top: 46px;
+}
+.roster-staff ul {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+.roster-staff li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-left: 4px solid var(--red);
+  padding-left: 12px;
+}
+.roster-staff li img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+.roster-staff li strong {
+  display: block;
+  font-size: 15px;
+}
+.roster-staff li span {
+  display: block;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Logo dei partner caricati dal backoffice */
+.sc-logos > a {
+  min-height: 115px;
+  border: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.sc-logos img {
+  max-width: 80%;
+  max-height: 70px;
+  object-fit: contain;
+}

@@ -60,3 +60,7 @@ Menu «Pagine del sito»: Home · slider, Menu, Footer, Pagina Contatti, Contatt
 ## Importare ciò che c'è già
 - **Album:** in «Album e partite» compare «Importa gli album già presenti sul sito». Le foto vengono copiate in `assets/galleria-extra`; gli album diventano modificabili (anno, squadra, copertina, foto). Quelli importati non si eliminano, si nascondono. Dopo ogni nuovo album aggiunto nel codice, rigenera l'elenco con `node scripts/galleria/esporta-album.mjs`.
 - **Partite:** la Serie C si legge da FIPAV (sola lettura) e ogni gara ha «Correggi a mano»; eliminare la correzione riporta all'automatico.
+
+## Nuove pagine e statistiche (2.5.0)
+- **Nuove pagine**: dal menu «Pagine del sito → Nuove pagine». Il backoffice scrive `/nome-pagina.html` nella cartella del sito (serve che PHP possa scrivere in `public_html`, come per le foto) e aggiorna `contenuti-dati/pagine.json` e `contenuti-dati/sitemap-pagine.xml`. Le pagine usano `pagina-avvio.js/.css`, file che ogni nuovo ZIP del sito rigenera: dopo un aggiornamento le pagine create restano valide.
+- **Statistiche**: il sito chiama `api/visita.php` a ogni pagina vista. Niente cookie né indirizzi IP salvati: un codice anonimo che cambia ogni giorno conta i visitatori. I bot noti sono ignorati. Dati in `admin/dati/statistiche.json` (ultimi 120 giorni).

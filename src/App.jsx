@@ -4,6 +4,7 @@ import { TEAMS } from "./data/teams";
 import {
   currentTeamId,
   isClubPage,
+  isFreePage,
   isContactPage,
   isGalleryPage,
   isHistoryPage,
@@ -15,6 +16,7 @@ import {
   teamHref,
 } from "./lib/routes";
 import { ClubPage } from "./pages/ClubPage";
+import { FreePage } from "./pages/FreePage";
 import { ContactPage } from "./pages/ContactPage";
 import { GalleryPage } from "./pages/GalleryPage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -193,7 +195,9 @@ export function App() {
         />
       )}
       <main id="contenuto">
-        {isGalleryPage ? (
+        {isFreePage ? (
+          <FreePage />
+        ) : isGalleryPage ? (
           <GalleryPage />
         ) : isSponsorPage ? (
           <SponsorPage openContact={openContact} />

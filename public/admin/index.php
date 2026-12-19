@@ -13,7 +13,7 @@ $v = @filemtime(__DIR__ . '/assets/admin.js') ?: 1;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Backoffice galleria · Foiano Pallavolo</title>
+<title>Backoffice · Foiano Pallavolo</title>
 <link rel="icon" href="/assets/giglio-rosso.png" type="image/png">
 <link rel="stylesheet" href="assets/admin.css?v=<?= $v ?>">
 </head>

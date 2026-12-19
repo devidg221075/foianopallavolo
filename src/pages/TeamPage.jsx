@@ -15,9 +15,32 @@ import { TEAM_PAGES } from "../data/teamPages";
 import { useFipav } from "../hooks/useFipav";
 import { nextFixture, opponentLogo, opponentName } from "../lib/fipav";
 import { matchesUrl } from "../lib/routes";
+import { fotoUrl, righe, useSezione } from "../lib/contenuti";
+
+const lista = (salvata, base) =>
+  Array.isArray(salvata) && salvata.length ? salvata : base;
 
 export function TeamPage({ team, teams, teamHref, openContact, openSponsors }) {
-  const content = TEAM_PAGES[team.id];
+  const base = TEAM_PAGES[team.id];
+  const t = useSezione("squadra_" + team.id) || {};
+  const content = {
+    ...base,
+    lines: righe(t.lines, base.lines),
+    motto: t.motto || base.motto,
+    title: t.title || base.title,
+    intro: t.intro || base.intro,
+    body: t.body || base.body,
+    focus: t.focus || base.focus,
+    cta: t.cta || base.cta,
+    join: t.join || base.join,
+    joinText: t.joinText || base.joinText,
+    values: lista(t.values, []).length
+      ? t.values.map((x) => [x.titolo, x.testo])
+      : base.values,
+    faqs: lista(t.faqs, []).length
+      ? t.faqs.map((x) => [x.domanda, x.risposta])
+      : base.faqs,
+  };
   const { fixtures } = useFipav();
   const next = nextFixture(fixtures, team.id);
   const isFirstTeam = ["c", "f"].includes(team.id);
@@ -29,11 +52,12 @@ export function TeamPage({ team, teams, teamHref, openContact, openSponsors }) {
       <section className="teams-hero on-red" aria-labelledby="team-title">
         <img
           className="teams-hero-photo"
-          src={
+          src={fotoUrl(
+            t.hero_foto,
             team.id === "c"
               ? ASSET_BASE + "serie-c/hero-squadra.webp"
-              : ASSET_BASE + (isMini ? "youth" : team.image) + ".webp"
-          }
+              : ASSET_BASE + (isMini ? "youth" : team.image) + ".webp",
+          )}
           alt={
             team.id === "c"
               ? "La squadra di Serie C maschile in campo, con la maglia Norcineria Toscana"
@@ -256,7 +280,7 @@ export function TeamPage({ team, teams, teamHref, openContact, openSponsors }) {
         ) : (
           <div className="detail-editorial-photo" data-reveal>
             <img
-              src={ASSET_BASE + content.photo + ".webp"}
+              src={fotoUrl(t.foto2, ASSET_BASE + content.photo + ".webp")}
               alt={content.photoAlt}
               loading="lazy"
             />
