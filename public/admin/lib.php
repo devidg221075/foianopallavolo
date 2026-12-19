@@ -445,7 +445,9 @@ function modifica_partite(callable $fn)
 // anche una copia su file in admin/dati: se il database non risponde il backoffice continua con i file e,
 // quando il database torna, la copia più recente viene rimandata al database (file db-da-riallineare).
 // Le foto stanno sempre nelle cartelle del sito.
-const DOCUMENTI = ['albums', 'utenti', 'attivita', 'tentativi', 'partite'];
+// Documenti già in uso e quelli previsti per i contenuti del sito (pagine, menu, footer, slider, impostazioni):
+// le tabelle ci sono da subito, così gli aggiornamenti futuri non richiedono di rifare l'installazione.
+const DOCUMENTI = ['albums', 'utenti', 'attivita', 'tentativi', 'partite', 'contenuti', 'contenuti-bozza', 'pagine', 'menu', 'impostazioni'];
 
 function nome_documento(string $file): ?string
 {
@@ -481,6 +483,27 @@ function db_prepara(PDO $pdo): void
         nome VARCHAR(40) NOT NULL PRIMARY KEY,
         valore LONGTEXT NOT NULL,
         aggiornato DATETIME NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+    // storico delle pubblicazioni (per tornare a una versione precedente)
+    $pdo->exec('CREATE TABLE IF NOT EXISTS fp_versioni (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        documento VARCHAR(40) NOT NULL,
+        valore LONGTEXT NOT NULL,
+        autore VARCHAR(120) NOT NULL DEFAULT \'\',
+        nota VARCHAR(255) NOT NULL DEFAULT \'\',
+        creato DATETIME NOT NULL,
+        KEY idx_documento (documento, creato)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+    // foto e file caricati per le pagine
+    $pdo->exec('CREATE TABLE IF NOT EXISTS fp_media (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        percorso VARCHAR(255) NOT NULL,
+        descrizione VARCHAR(255) NOT NULL DEFAULT \'\',
+        larghezza SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        altezza SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+        autore VARCHAR(120) NOT NULL DEFAULT \'\',
+        creato DATETIME NOT NULL,
+        UNIQUE KEY uq_percorso (percorso)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
 }
 

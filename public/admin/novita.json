@@ -9,7 +9,8 @@
         "Installazione guidata: codice, controllo del server, database MySQL (facoltativo) e primo utente.",
         "Database MySQL con copia di sicurezza su file e ripristino automatico se il database non risponde.",
         "Pulsante per scaricare il backup dei dati.",
-        "Sezione Partite e risultati: le partite inserite a mano compaiono sul sito insieme a quelle FIPAV."
+        "Sezione Partite e risultati: le partite inserite a mano compaiono sul sito insieme a quelle FIPAV.",
+        "Database già pronto per i contenuti delle pagine (documenti, versioni, foto): i prossimi aggiornamenti non richiedono di rifare l'installazione."
       ]
     },
     {
