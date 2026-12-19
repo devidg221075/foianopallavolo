@@ -1,4 +1,5 @@
 import { featuredNews } from "./news";
+import { useSezione } from "../lib/contenuti";
 
 const ALL_HERO_SLIDES = [
   {
@@ -9,7 +10,7 @@ const ALL_HERO_SLIDES = [
     small: "squadra-serie-c",
     label: "Serie C maschile",
     cta: "Le nostre squadre",
-    target: "squadre",
+    href: "/squadre.html",
   },
   {
     k: "woman",
@@ -19,7 +20,7 @@ const ALL_HERO_SLIDES = [
     small: "women",
     label: "Prima Divisione femminile",
     cta: "Scopri il femminile",
-    target: "squadre",
+    href: "/squadre.html",
   },
   {
     k: "young",
@@ -29,7 +30,7 @@ const ALL_HERO_SLIDES = [
     small: "youth",
     label: "Il futuro comincia qui",
     cta: "Vieni a giocare",
-    target: "inizia",
+    href: "/#inizia",
   },
 ];
 
@@ -52,3 +53,23 @@ const ENABLED_HERO_SLIDES = ["man"];
 export const HERO_SLIDES = ALL_HERO_SLIDES.filter((slide) =>
   ENABLED_HERO_SLIDES.includes(slide.k),
 );
+
+// Slide scelte dal backoffice (Home · slider); senza modifiche restano quelle sopra.
+export function useHeroSlides() {
+  const home = useSezione("home");
+  if (!home?.slides?.length) return HERO_SLIDES;
+  const slides = home.slides
+    .filter((slide) => slide.attiva && slide.foto)
+    .map((slide, index) => ({
+      k: slide.k || "man",
+      id: "slide" + index,
+      eyebrow: slide.eyebrow,
+      lines: slide.righe.filter(Boolean).length ? slide.righe.filter(Boolean) : [""],
+      image: slide.foto,
+      small: slide.foto_piccola,
+      label: slide.etichetta,
+      cta: slide.pulsante,
+      href: slide.link || "/squadre.html",
+    }));
+  return slides.length ? slides : HERO_SLIDES;
+}

@@ -1,6 +1,17 @@
 {
-  "versione": "2.1.0",
+  "versione": "2.2.0",
   "voci": [
+    {
+      "versione": "2.2.0",
+      "data": "2026-12-19",
+      "titolo": "Contenuti delle pagine dal backoffice (tappa 1)",
+      "dettagli": [
+        "Nuovo menu «Pagine del sito»: slider della Home (foto, titoli, pulsanti), menu, footer, pagina Contatti e contatti del club.",
+        "Le modifiche restano in bozza: anteprima sul sito, poi «Salva e pubblica». Ogni pubblicazione salva una versione che si può ricaricare.",
+        "Foto caricabili dal computer (convertite in WebP).",
+        "Telefono, e-mail e indirizzo si cambiano in un punto solo e valgono per footer e Contatti."
+      ]
+    },
     {
       "versione": "2.1.0",
       "data": "2026-12-19",

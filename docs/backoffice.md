@@ -49,3 +49,10 @@ Al primo accesso a `/admin/` parte l'installazione guidata: codice (file `admin/
 - Nel database stanno album, partite, utenti e registro (tabella `fp_documenti`). Ogni salvataggio lascia anche una copia su file in `admin/dati`. Se il database non risponde si lavora sui file e, al ritorno del database, i dati più recenti vengono rimandati da soli.
 - Le foto restano in `assets/galleria-extra` (backup di cPanel). «Scarica il backup dei dati» dà uno ZIP con i dati in JSON.
 - Partite e risultati: inseriti dal backoffice, sono pubblicati in `calendario-dati/partite.json` e uniti alle partite FIPAV nelle pagine pubbliche.
+
+## Contenuti delle pagine (tappa 1)
+Menu «Pagine del sito»: Home · slider, Menu, Footer, Pagina Contatti, Contatti del club, Pubblicazioni e versioni.
+- Le modifiche si salvano in **bozza**; «Anteprima sul sito» apre `/?anteprima=1` (serve aver fatto l'accesso al backoffice) e mostra la bozza; «Salva e pubblica» la mette online e salva una versione (ultime 40) ripristinabile da «Pubblicazioni e versioni».
+- Il sito legge `contenuti-dati/contenuti.json` (cartella creata dal backoffice, non presente nello ZIP). Senza quel file, o per le sezioni mai modificate, restano i testi scritti nel sito.
+- I campi di ogni sezione sono descritti in `admin/schema-contenuti.json`.
+- Foto caricate: `assets/contenuti/` (da includere nei backup di cPanel).

@@ -8,9 +8,8 @@ import {
   PlayIcon,
 } from "@phosphor-icons/react";
 import { Eyebrow } from "../../components/Eyebrow";
-import { SiteLink } from "../../components/SiteLink";
 import { ASSET_BASE } from "../../config";
-import { HERO_SLIDES } from "../../data/heroSlides";
+import { useHeroSlides } from "../../data/heroSlides";
 import { featuredNews } from "../../data/news";
 
 export function Hero({
@@ -21,7 +20,10 @@ export function Hero({
   slideIndex,
 }) {
   const heroRef = useRef();
-  const slide = HERO_SLIDES[slideIndex];
+  const HERO_SLIDES = useHeroSlides();
+  const slide = HERO_SLIDES[Math.min(slideIndex, HERO_SLIDES.length - 1)];
+  const photo = (value) =>
+    value.startsWith("/") ? value : ASSET_BASE + value + ".webp";
   function onHeroPointerMove(event) {
     if (motionOff || innerWidth < 900) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -72,10 +74,12 @@ export function Hero({
             <span className="hero-news-date">{slide.dateLabel}</span>
           </>
         ) : (
-          <SiteLink to={slide.target} className="hero-link">
-            {slide.cta}
-            <ArrowUpRightIcon weight="bold" />
-          </SiteLink>
+          slide.cta && (
+            <a href={slide.href} className="hero-link">
+              {slide.cta}
+              <ArrowUpRightIcon weight="bold" />
+            </a>
+          )
         )}
       </div>
       <img
@@ -100,7 +104,7 @@ export function Hero({
           <div key={"athlete" + slideIndex} className="athlete-layer">
             <img
               className="hero-athlete"
-              src={ASSET_BASE + slide.image + ".webp"}
+              src={photo(slide.image)}
               alt={
                 slide.k === "woman"
                   ? "Atleta di pallavolo in maglia rossa in azione"
@@ -111,7 +115,7 @@ export function Hero({
           </div>
           <div key={"inset" + slideIndex} className="hero-inset">
             <img
-              src={ASSET_BASE + slide.small + ".webp"}
+              src={photo(slide.small)}
               alt={
                 slide.k === "young"
                   ? "Allenamento del settore giovanile"
@@ -120,7 +124,7 @@ export function Hero({
                     : "Pallavolo femminile, energia in campo"
               }
             />
-            <span>{slide.label}</span>
+            {slide.label && <span>{slide.label}</span>}
           </div>
         </>
       )}
@@ -133,7 +137,7 @@ export function Hero({
           <div className="slide-track">
             {HERO_SLIDES.map((slideItem, index) => (
               <button
-                key={slideItem.k}
+                key={slideItem.id || slideItem.k}
                 className={slideIndex === index ? "active" : ""}
                 aria-label={
                   slideItem.news

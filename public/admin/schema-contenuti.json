@@ -1,0 +1,451 @@
+{
+ "sezioni": {
+  "impostazioni": {
+   "titolo": "Contatti del club",
+   "aiuto": "Telefono, e-mail e indirizzo: compaiono nel footer e nella pagina Contatti.",
+   "campi": [
+    {
+     "k": "telefono",
+     "t": "testo",
+     "e": "Telefono",
+     "d": "333 9331480"
+    },
+    {
+     "k": "email",
+     "t": "testo",
+     "e": "E-mail",
+     "d": "marketing.foianopallavolo@gmail.com"
+    },
+    {
+     "k": "indirizzo",
+     "t": "testolungo",
+     "e": "Indirizzo (una riga per ogni a capo)",
+     "d": "Via Foro Boario\nFoiano della Chiana (AR)"
+    },
+    {
+     "k": "matricola",
+     "t": "testo",
+     "e": "Matricola FIPAV",
+     "d": "100460024"
+    }
+   ]
+  },
+  "home": {
+   "titolo": "Home · slider in alto",
+   "aiuto": "Le foto a rotazione in cima alla Home. Con più di una foto attiva compaiono frecce, pausa e scorrimento automatico. Foto grande: atleta a figura intera; foto piccola: la foto di squadra nel riquadro.",
+   "campi": [
+    {
+     "k": "slides",
+     "t": "elenco",
+     "e": "Slide",
+     "voce": "Slide",
+     "d": [
+      {
+       "attiva": true,
+       "k": "man",
+       "eyebrow": "Foiano Pallavolo · Dal 1976",
+       "righe": [
+        "IL NOSTRO",
+        "GIOCO.",
+        "LA NOSTRA",
+        "PASSIONE."
+       ],
+       "foto": "/assets/immagini/giocatore-schiacciata.webp",
+       "foto_piccola": "/assets/squadra-serie-c.webp",
+       "etichetta": "Serie C maschile",
+       "pulsante": "Le nostre squadre",
+       "link": "/squadre.html"
+      },
+      {
+       "attiva": false,
+       "k": "woman",
+       "eyebrow": "Prima Divisione femminile",
+       "righe": [
+        "LA NOSTRA",
+        "FORZA.",
+        "ESSERE",
+        "SQUADRA."
+       ],
+       "foto": "/assets/hero-woman.webp",
+       "foto_piccola": "/assets/women.webp",
+       "etichetta": "Prima Divisione femminile",
+       "pulsante": "Scopri il femminile",
+       "link": "/squadre.html"
+      },
+      {
+       "attiva": false,
+       "k": "young",
+       "eyebrow": "Minivolley · Settore giovanile",
+       "righe": [
+        "PICCOLI",
+        "PASSI.",
+        "GRANDI",
+        "EMOZIONI."
+       ],
+       "foto": "/assets/hero-man.webp",
+       "foto_piccola": "/assets/youth.webp",
+       "etichetta": "Il futuro comincia qui",
+       "pulsante": "Vieni a giocare",
+       "link": "/#inizia"
+      }
+     ],
+     "campi": [
+      {
+       "k": "attiva",
+       "t": "bool",
+       "e": "Mostra questa slide",
+       "d": true
+      },
+      {
+       "k": "eyebrow",
+       "t": "testo",
+       "e": "Scritta piccola sopra il titolo",
+       "d": ""
+      },
+      {
+       "k": "righe",
+       "t": "righe",
+       "e": "Titolo (una riga per ogni a capo, 4 righe)",
+       "d": [
+        "",
+        "",
+        "",
+        ""
+       ],
+       "max": 6
+      },
+      {
+       "k": "foto",
+       "t": "foto",
+       "e": "Foto grande (atleta)",
+       "d": ""
+      },
+      {
+       "k": "foto_piccola",
+       "t": "foto",
+       "e": "Foto piccola (squadra)",
+       "d": ""
+      },
+      {
+       "k": "etichetta",
+       "t": "testo",
+       "e": "Scritta sulla foto piccola",
+       "d": ""
+      },
+      {
+       "k": "pulsante",
+       "t": "testo",
+       "e": "Testo del pulsante",
+       "d": ""
+      },
+      {
+       "k": "link",
+       "t": "link",
+       "e": "Dove porta il pulsante",
+       "d": ""
+      },
+      {
+       "k": "k",
+       "t": "nascosto"
+      }
+     ]
+    }
+   ]
+  },
+  "menu": {
+   "titolo": "Menu e voci",
+   "aiuto": "Le voci del menu in alto e dei link nel footer. Puoi cambiare il nome, l'ordine e dove compaiono. «Squadre» mantiene il suo menu a tendina.",
+   "campi": [
+    {
+     "k": "voci",
+     "t": "elenco",
+     "e": "Voci",
+     "voce": "Voce",
+     "d": [
+      {
+       "id": "home",
+       "etichetta": "Home",
+       "url": "/",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "squadre",
+       "etichetta": "Squadre",
+       "url": "/squadre.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "storia",
+       "etichetta": "Dal 1976",
+       "url": "/dal-1976.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "partite",
+       "etichetta": "Partite e risultati",
+       "url": "/partite-risultati.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "galleria",
+       "etichetta": "Galleria",
+       "url": "/galleria.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "club",
+       "etichetta": "Il club",
+       "url": "/il-club.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "news",
+       "etichetta": "News",
+       "url": "/#news",
+       "intestazione": false,
+       "pie": true
+      },
+      {
+       "id": "sponsor",
+       "etichetta": "Sponsor",
+       "url": "/sponsor.html",
+       "intestazione": true,
+       "pie": true
+      },
+      {
+       "id": "contatti",
+       "etichetta": "Contatti",
+       "url": "/contatti.html",
+       "intestazione": true,
+       "pie": true
+      }
+     ],
+     "campi": [
+      {
+       "k": "etichetta",
+       "t": "testo",
+       "e": "Nome",
+       "d": ""
+      },
+      {
+       "k": "url",
+       "t": "link",
+       "e": "Indirizzo",
+       "d": ""
+      },
+      {
+       "k": "intestazione",
+       "t": "bool",
+       "e": "Mostra nel menu in alto",
+       "d": true
+      },
+      {
+       "k": "pie",
+       "t": "bool",
+       "e": "Mostra nel footer",
+       "d": true
+      },
+      {
+       "k": "id",
+       "t": "nascosto"
+      }
+     ]
+    }
+   ]
+  },
+  "footer": {
+   "titolo": "Footer",
+   "aiuto": "Il fondo di tutte le pagine. Telefono, e-mail e indirizzo si cambiano in «Contatti del club».",
+   "campi": [
+    {
+     "k": "kicker",
+     "t": "testo",
+     "e": "Scritta rossa",
+     "d": "FOIANO PALLAVOLO · DAL 1976"
+    },
+    {
+     "k": "titolo",
+     "t": "righe",
+     "e": "Titolo",
+     "d": [
+      "Restiamo",
+      "in contatto."
+     ],
+     "max": 4
+    },
+    {
+     "k": "copyright",
+     "t": "testo",
+     "e": "Testo accanto al ©",
+     "d": "Foiano Pallavolo · Tutti i diritti riservati"
+    },
+    {
+     "k": "avviso",
+     "t": "testo",
+     "e": "Avviso in basso",
+     "d": "Foto dimostrative · Calendari in aggiornamento"
+    },
+    {
+     "k": "pulsante",
+     "t": "testo",
+     "e": "Testo del pulsante «Vieni a giocare»",
+     "d": "Vieni a giocare"
+    }
+   ]
+  },
+  "contatti": {
+   "titolo": "Pagina Contatti",
+   "aiuto": "I testi della pagina Contatti.",
+   "campi": [
+    {
+     "k": "titolo",
+     "t": "righe",
+     "e": "Titolo in alto",
+     "d": [
+      "PARLIAMO.",
+      "FACCIAMO",
+      "SQUADRA."
+     ],
+     "max": 4
+    },
+    {
+     "k": "sottotitolo",
+     "t": "testo",
+     "e": "Frase sotto il titolo",
+     "d": "Per iniziare, collaborare o semplicemente conoscerci."
+    },
+    {
+     "k": "kicker1",
+     "t": "testo",
+     "e": "Scritta rossa (blocco contatti)",
+     "d": "SIAMO QUI PER TE"
+    },
+    {
+     "k": "titolo1a",
+     "t": "testo",
+     "e": "Titolo, parte normale",
+     "d": "Il prossimo passo"
+    },
+    {
+     "k": "titolo1b",
+     "t": "testo",
+     "e": "Titolo, parte in corsivo rosso",
+     "d": "comincia da qui."
+    },
+    {
+     "k": "testo1",
+     "t": "testolungo",
+     "e": "Testo",
+     "d": "Vuoi conoscere le squadre, chiedere informazioni per la tua famiglia o parlare di una collaborazione? Scrivici: saremo felici di aiutarti."
+    },
+    {
+     "k": "etichetta_sede",
+     "t": "testo",
+     "e": "Etichetta dell'indirizzo",
+     "d": "LA NOSTRA SEDE SPORTIVA"
+    },
+    {
+     "k": "kicker2",
+     "t": "testo",
+     "e": "Scritta rossa (modulo)",
+     "d": "SCRIVICI"
+    },
+    {
+     "k": "titolo2",
+     "t": "testo",
+     "e": "Titolo del modulo",
+     "d": "Raccontaci di te."
+    },
+    {
+     "k": "testo2",
+     "t": "testolungo",
+     "e": "Testo del modulo",
+     "d": "Compila i campi: si aprirà la tua applicazione email con il messaggio pronto da controllare e inviare."
+    },
+    {
+     "k": "interessi",
+     "t": "righe",
+     "e": "Voci della lista «Mi interessa»",
+     "d": [
+      "Informazioni generali",
+      "Vieni a giocare",
+      "Serie C maschile",
+      "Prima Divisione femminile",
+      "Giovanili maschili",
+      "Giovanili femminili",
+      "Minivolley",
+      "Sponsorizzazione Foiano Pallavolo",
+      "Storia e archivio"
+     ],
+     "max": 20
+    },
+    {
+     "k": "kicker3",
+     "t": "testo",
+     "e": "Scritta rossa (la nostra casa)",
+     "d": "LA NOSTRA CASA"
+    },
+    {
+     "k": "titolo3a",
+     "t": "testo",
+     "e": "Titolo, parte normale",
+     "d": "Ci vediamo"
+    },
+    {
+     "k": "titolo3b",
+     "t": "testo",
+     "e": "Titolo, parte in corsivo rosso",
+     "d": "in palestra."
+    },
+    {
+     "k": "testo3",
+     "t": "testolungo",
+     "e": "Indirizzo della palestra",
+     "d": "Palazzetto dello Sport Loredano Vannuccini\nVia Foro Boario, Foiano della Chiana (AR)."
+    },
+    {
+     "k": "testo3b",
+     "t": "testolungo",
+     "e": "Seconda frase",
+     "d": "Contattaci per confermare sede e orari dell’attività che ti interessa."
+    },
+    {
+     "k": "mappa",
+     "t": "link",
+     "e": "Link della mappa",
+     "d": "https://www.google.com/maps/search/?api=1&query=Palazzetto+dello+Sport+Via+Foro+Boario+Foiano+della+Chiana"
+    },
+    {
+     "k": "banner_titolo",
+     "t": "testo",
+     "e": "Banda rossa in fondo: titolo",
+     "d": "IL TUO POSTO È QUI."
+    },
+    {
+     "k": "banner_testo",
+     "t": "testo",
+     "e": "Banda rossa: frase",
+     "d": "Scopri tutte le nostre squadre."
+    },
+    {
+     "k": "banner_pulsante",
+     "t": "testo",
+     "e": "Banda rossa: pulsante",
+     "d": "Scopri le squadre"
+    },
+    {
+     "k": "banner_link",
+     "t": "link",
+     "e": "Banda rossa: dove porta",
+     "d": "/squadre.html"
+    }
+   ]
+  }
+ }
+}

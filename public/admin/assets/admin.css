@@ -93,3 +93,14 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .passi .fatto{color:var(--ink)}
 a.btn{display:inline-block;text-decoration:none}
 .login .no{color:#a00}.login .si{color:var(--ok)}
+
+/* contenuti delle pagine */
+.campo{margin-bottom:16px}
+.campo textarea,.campo input[type=text]{width:100%}
+.spunta{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.anteprima-foto{display:block;max-width:260px;max-height:170px;object-fit:cover;border:1px solid var(--line);margin:6px 0}
+.nascosto-file{display:none}
+.voce-elenco{border:1px solid var(--line);padding:14px;margin-bottom:12px;background:#fff}
+.voce-testa{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stato-bozza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stato-bozza .no{color:#a00;font-weight:600}.stato-bozza .si{color:var(--ok);font-weight:600}

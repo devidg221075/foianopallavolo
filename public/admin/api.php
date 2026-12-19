@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/lavoro.php';
+require __DIR__ . '/contenuti.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -27,7 +28,7 @@ function errore(string $testo, int $codice = 400): never
 $azione = $_GET['a'] ?? '';
 $in = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $in = $azione === 'carica' ? [] : (json_decode((string)file_get_contents('php://input'), true) ?: []);
+    $in = in_array($azione, ['carica', 'foto-contenuto'], true) ? [] : (json_decode((string)file_get_contents('php://input'), true) ?: []);
     if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) {
         errore('Sessione scaduta: ricarica la pagina.', 403);
     }
@@ -424,6 +425,64 @@ switch ($azione) {
         pubblica_elenco();
         registra_attivita('Album eliminato', $id);
         rispondi(['ok' => true]);
+    }
+
+    case 'contenuti':
+        rispondi(['schema' => schema_contenuti(), 'bozza' => (object)contenuti_bozza(), 'pubblicato' => (object)contenuti_pubblicati(), 'modificato' => ha_bozza()]);
+
+    case 'bozza-anteprima':
+        // usata dall'anteprima del sito (/?anteprima=1) da chi ha fatto l'accesso
+        rispondi((object)contenuti_bozza());
+
+    case 'contenuti-salva': {
+        try {
+            salva_sezione_bozza($testo('sezione', 30), $in['dati'] ?? []);
+        } catch (InvalidArgumentException $e) {
+            errore($e->getMessage());
+        }
+        registra_attivita('Bozza salvata', schema_contenuti()[$testo('sezione', 30)]['titolo'] ?? '');
+        rispondi(['ok' => true]);
+    }
+
+    case 'contenuti-pubblica':
+        pubblica_contenuti($utente['nome'], $testo('nota', 200));
+        registra_attivita('Contenuti pubblicati', $testo('nota', 200));
+        rispondi(['ok' => true]);
+
+    case 'contenuti-scarta':
+        scrivi_json(DATI . '/contenuti-bozza.json', contenuti_pubblicati());
+        registra_attivita('Bozza scartata');
+        rispondi(['ok' => true]);
+
+    case 'contenuti-versioni': {
+        $v = leggi_json(DATI . '/contenuti-versioni.json', ['voci' => []])['voci'];
+        rispondi(['voci' => array_map(fn($x) => ['id' => $x['id'], 'quando' => $x['quando'], 'chi' => $x['chi'], 'nota' => $x['nota']], $v)]);
+    }
+
+    case 'contenuti-ripristina': {
+        $id = $testo('id', 30);
+        foreach (leggi_json(DATI . '/contenuti-versioni.json', ['voci' => []])['voci'] as $x) {
+            if ($x['id'] === $id) {
+                scrivi_json(DATI . '/contenuti-bozza.json', $x['dati']);
+                registra_attivita('Versione caricata in bozza', date('d/m/Y H:i', strtotime($x['quando'])));
+                rispondi(['ok' => true]);
+            }
+        }
+        errore('Versione non trovata.');
+    }
+
+    case 'foto-contenuto': {
+        if (empty($_FILES['foto']) || ((array)$_FILES['foto']['error'])[0] !== UPLOAD_ERR_OK) {
+            errore('Nessuna foto ricevuta (controlla che non sia troppo pesante).');
+        }
+        @ini_set('memory_limit', '1024M');
+        $tmp = ((array)$_FILES['foto']['tmp_name'])[0];
+        $url = is_uploaded_file($tmp) ? salva_foto_contenuto($tmp, (string)((array)$_FILES['foto']['name'])[0]) : null;
+        if ($url === null) {
+            errore('Foto non leggibile: usa un file JPG, PNG o WebP.');
+        }
+        registra_attivita('Foto caricata per le pagine', $url);
+        rispondi(['ok' => true, 'url' => $url]);
     }
 
     case 'partite':

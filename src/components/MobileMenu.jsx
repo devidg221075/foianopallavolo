@@ -1,45 +1,43 @@
 import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Eyebrow } from "./Eyebrow";
-import { SiteLink } from "./SiteLink";
+import { useMenu } from "../lib/menu";
 import { MobileTeamLinks } from "./TeamMenu";
 import { TEAMS } from "../data/teams";
 import { currentTeamId, teamHref } from "../lib/routes";
 
 export function MobileMenu({ openContact, setMobileMenuOpen }) {
+  const menu = useMenu();
   return (
     <nav className="mobile-menu" aria-label="Menu mobile">
       <Eyebrow>Foiano Pallavolo</Eyebrow>
-      {[
-        ["home", "Home"],
-        ["squadre", "Squadre"],
-        ["storia", "Dal 1976"],
-        ["prossime-partite", "Partite e risultati"],
-        ["galleria", "Galleria"],
-        ["club", "Il club"],
-        ["partner", "Sponsor"],
-        ["contatti", "Contatti"],
-      ].map(([E, _], index) =>
-        E === "squadre" ? (
-          <div key={E} className="mobile-squadre-entry">
-            <SiteLink to={E} onClick={() => setMobileMenuOpen(false)}>
-              <small>0{index + 1}</small>
-              {_}
+      {menu
+        .filter((voce) => voce.intestazione)
+        .map((voce, index) =>
+          voce.id === "squadre" ? (
+            <div key={voce.id} className="mobile-squadre-entry">
+              <a href={voce.url} onClick={() => setMobileMenuOpen(false)}>
+                <small>{String(index + 1).padStart(2, "0")}</small>
+                {voce.etichetta}
+                <ArrowUpRightIcon />
+              </a>
+              <MobileTeamLinks
+                teams={TEAMS}
+                teamHref={teamHref}
+                active={currentTeamId}
+              />
+            </div>
+          ) : (
+            <a
+              key={voce.id}
+              href={voce.url}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <small>{String(index + 1).padStart(2, "0")}</small>
+              {voce.etichetta}
               <ArrowUpRightIcon />
-            </SiteLink>
-            <MobileTeamLinks
-              teams={TEAMS}
-              teamHref={teamHref}
-              active={currentTeamId}
-            />
-          </div>
-        ) : (
-          <SiteLink key={E} to={E} onClick={() => setMobileMenuOpen(false)}>
-            <small>0{index + 1}</small>
-            {_}
-            <ArrowUpRightIcon />
-          </SiteLink>
-        ),
-      )}
+            </a>
+          ),
+        )}
       <button
         className="button primary"
         onClick={() => {

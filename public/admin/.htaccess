@@ -1,12 +1,12 @@
 Options -Indexes
 DirectoryIndex index.php
 # worker.php, lavoro.php e lib.php non si aprono dal web
-<FilesMatch "^(lib|lavoro|worker)\.php$">
+<FilesMatch "^(lib|lavoro|worker|contenuti)\.php$">
   Require all denied
 </FilesMatch>
-<Files "partite-iniziali.json">
+<FilesMatch "^(partite-iniziali|schema-contenuti)\.json$">
   Require all denied
-</Files>
+</FilesMatch>
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
 </IfModule>

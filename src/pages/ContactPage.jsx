@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -8,8 +8,34 @@ import {
   VolleyballIcon,
 } from "@phosphor-icons/react";
 import { PageHero } from "../components/PageHero";
+import { righe, useSezione } from "../lib/contenuti";
+import { useImpostazioni } from "../lib/impostazioni";
+
+const INTERESSI = [
+  "Informazioni generali",
+  "Vieni a giocare",
+  "Serie C maschile",
+  "Prima Divisione femminile",
+  "Giovanili maschili",
+  "Giovanili femminili",
+  "Minivolley",
+  "Sponsorizzazione Foiano Pallavolo",
+  "Storia e archivio",
+];
+
+// Testo su più righe → paragrafo con <br />.
+const Righe = ({ testo }) =>
+  testo.split("\n").map((riga, indice) => (
+    <Fragment key={indice}>
+      {indice > 0 && <br />}
+      {riga}
+    </Fragment>
+  ));
 
 export function ContactPage() {
+  const contatti = useImpostazioni();
+  const t = useSezione("contatti") || {};
+  const interessi = righe(t.interessi, INTERESSI);
   const [name, setName] = useState("");
   const [interest, setInterest] = useState("Informazioni generali");
   const [message, setMessage] = useState("");
@@ -23,7 +49,7 @@ ${message}
 
 Interesse: ${interest}`;
     location.href =
-      "mailto:marketing.foianopallavolo@gmail.com?subject=" +
+      "mailto:" + contatti.email + "?subject=" +
       encodeURIComponent(interest + " - " + name) +
       "&body=" +
       encodeURIComponent(body);
@@ -32,16 +58,17 @@ Interesse: ${interest}`;
   return (
     <div className="teams-page sc-page">
       <PageHero
-        title={["PARLIAMO.", "FACCIAMO", "SQUADRA."]}
-        sub="Per iniziare, collaborare o semplicemente conoscerci."
+        title={righe(t.titolo, ["PARLIAMO.", "FACCIAMO", "SQUADRA."])}
+        sub={t.sottotitolo || "Per iniziare, collaborare o semplicemente conoscerci."}
         image="youth"
         crumb="CONTATTI"
       />
       <section className="sc-contact teams-wrap">
         <div>
-          <div className="teams-kicker">SIAMO QUI PER TE</div>
+          <div className="teams-kicker">{t.kicker1 || "SIAMO QUI PER TE"}</div>
           <h2>
-            Il prossimo passo <em>comincia da qui.</em>
+            {t.titolo1a || "Il prossimo passo"}{" "}
+            <em>{t.titolo1b || "comincia da qui."}</em>
           </h2>
           <p>
             Vuoi conoscere le squadre, chiedere informazioni per la tua famiglia
@@ -49,30 +76,28 @@ Interesse: ${interest}`;
             aiutarti.
           </p>
           <div className="sc-contact-list">
-            <a href="tel:+393339331480">
+            <a href={contatti.telefonoHref}>
               <PhoneIcon />
               <span>
                 <small>TELEFONO</small>
-                <strong>333 9331480</strong>
+                <strong>{contatti.telefono}</strong>
               </span>
               <ArrowUpRightIcon />
             </a>
-            <a href="mailto:marketing.foianopallavolo@gmail.com">
+            <a href={"mailto:" + contatti.email}>
               <EnvelopeSimpleIcon />
               <span>
                 <small>EMAIL</small>
-                <strong>marketing.foianopallavolo@gmail.com</strong>
+                <strong>{contatti.email}</strong>
               </span>
               <ArrowUpRightIcon />
             </a>
             <div>
               <MapPinIcon />
               <span>
-                <small>LA NOSTRA SEDE SPORTIVA</small>
+                <small>{t.etichetta_sede || "LA NOSTRA SEDE SPORTIVA"}</small>
                 <strong>
-                  Via Foro Boario
-                  <br />
-                  Foiano della Chiana (AR)
+                  <Righe testo={contatti.indirizzo} />
                 </strong>
               </span>
             </div>
@@ -80,17 +105,17 @@ Interesse: ${interest}`;
               <VolleyballIcon />
               <span>
                 <small>FOIANO PALLAVOLO</small>
-                <strong>Matricola FIPAV 100460024</strong>
+                <strong>Matricola FIPAV {contatti.matricola}</strong>
               </span>
             </div>
           </div>
         </div>
         <div className="sc-form">
-          <div className="teams-kicker">SCRIVICI</div>
-          <h2>Raccontaci di te.</h2>
+          <div className="teams-kicker">{t.kicker2 || "SCRIVICI"}</div>
+          <h2>{t.titolo2 || "Raccontaci di te."}</h2>
           <p>
-            Compila i campi: si aprirà la tua applicazione email con il
-            messaggio pronto da controllare e inviare.
+            {t.testo2 ||
+              "Compila i campi: si aprirà la tua applicazione email con il messaggio pronto da controllare e inviare."}
           </p>
           <form onSubmit={prepareEmail}>
             <label>
@@ -109,17 +134,7 @@ Interesse: ${interest}`;
                 value={interest}
                 onChange={(event) => setInterest(event.target.value)}
               >
-                {[
-                  "Informazioni generali",
-                  "Vieni a giocare",
-                  "Serie C maschile",
-                  "Prima Divisione femminile",
-                  "Giovanili maschili",
-                  "Giovanili femminili",
-                  "Minivolley",
-                  "Sponsorizzazione Foiano Pallavolo",
-                  "Storia e archivio",
-                ].map((item) => (
+                {interessi.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
               </select>
@@ -140,7 +155,7 @@ Interesse: ${interest}`;
             {emailPrepared && (
               <p role="status">
                 Messaggio preparato. Se l’app email non si apre, scrivi a
-                marketing.foianopallavolo@gmail.com.
+                {contatti.email}.
               </p>
             )}
           </form>
@@ -148,22 +163,26 @@ Interesse: ${interest}`;
       </section>
       <section className="sc-location teams-wrap">
         <div>
-          <div className="teams-kicker">LA NOSTRA CASA</div>
+          <div className="teams-kicker">{t.kicker3 || "LA NOSTRA CASA"}</div>
           <h2>
-            Ci vediamo <em>in palestra.</em>
+            {t.titolo3a || "Ci vediamo"} <em>{t.titolo3b || "in palestra."}</em>
           </h2>
           <p>
-            Palazzetto dello Sport Loredano Vannuccini
-            <br />
-            Via Foro Boario, Foiano della Chiana (AR).
+            <Righe
+              testo={
+                t.testo3 ||
+                "Palazzetto dello Sport Loredano Vannuccini\nVia Foro Boario, Foiano della Chiana (AR)."
+              }
+            />
           </p>
           <p>
-            Contattaci per confermare sede e orari dell’attività che ti
-            interessa.
+            {t.testo3b ||
+              "Contattaci per confermare sede e orari dell’attività che ti interessa."}
           </p>
           <a
             className="button primary"
             href={
+              t.mappa ||
               "https://www.google.com/maps/search/?api=1&query=Palazzetto+dello+Sport+Via+Foro+Boario+Foiano+della+Chiana"
             }
             target="_blank"
@@ -187,11 +206,11 @@ Interesse: ${interest}`;
       <section className="teams-join on-red">
         <div className="teams-wrap">
           <div>
-            <h2>IL TUO POSTO È QUI.</h2>
-            <p>Scopri tutte le nostre squadre.</p>
+            <h2>{t.banner_titolo || "IL TUO POSTO È QUI."}</h2>
+            <p>{t.banner_testo || "Scopri tutte le nostre squadre."}</p>
           </div>
-          <a className="button white" href="/squadre.html">
-            Scopri le squadre <ArrowRightIcon />
+          <a className="button white" href={t.banner_link || "/squadre.html"}>
+            {t.banner_pulsante || "Scopri le squadre"} <ArrowRightIcon />
           </a>
         </div>
       </section>

@@ -171,12 +171,14 @@ function schermataAccesso() {
 const VOCI_MENU = [
   { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
   { gruppo: "Calendario e risultati", voci: [["calendario", "Partite e risultati"], ["calendario-nuova", "+ Nuova partita da giocare"]] },
+  { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:contatti", "Pagina Contatti"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
   { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
 ];
 
 function vaiA(chiave) {
   if (chiave === "nuovo-partita") vista = { nome: "nuovo", tipo: "partita" };
   else if (chiave === "nuovo-album") vista = { nome: "nuovo", tipo: "album" };
+  else if (chiave.startsWith("pagina:")) vista = { nome: "pagina", sezione: chiave.slice(7) };
   else if (chiave === "calendario-nuova") vista = { nome: "calendario", modifica: {} };
   else vista = { nome: chiave };
   disegna();
@@ -184,6 +186,7 @@ function vaiA(chiave) {
 
 function chiaveVista() {
   if (vista.nome === "calendario") return vista.modifica && !vista.modifica.id ? "calendario-nuova" : "calendario";
+  if (vista.nome === "pagina") return "pagina:" + vista.sezione;
   if (vista.nome === "nuovo") return vista.tipo === "partita" ? "nuovo-partita" : "nuovo-album";
   if (vista.nome === "album") return "elenco";
   return vista.nome;
@@ -232,6 +235,8 @@ function disegna() {
   if (vista.nome === "server") return vistaServer(corpo);
   if (vista.nome === "attivita") return vistaAttivita(corpo);
   if (vista.nome === "calendario") return vistaCalendario(corpo);
+  if (vista.nome === "pagina") return vistaPagina(corpo);
+  if (vista.nome === "versioni") return vistaVersioni(corpo);
   if (vista.nome === "novita") return vistaNovita(corpo);
   vista = { nome: "elenco" };
   vistaElenco(corpo);
@@ -570,6 +575,115 @@ async function vistaCalendario(corpo) {
       h("p", { class: "aiuto" }, "Qui inserisci a mano le partite delle squadre senza collegamento automatico con la FIPAV (Prima Divisione femminile, giovanili, minivolley…). Compaiono sul sito nelle stesse pagine delle partite automatiche della Serie C, e si aggiornano subito. Il risultato si inserisce dopo la gara con «Risultato / modifica»."),
       !modifica && h("p", {}, h("button", { class: "btn", onclick: () => { vista = { nome: "calendario", modifica: {} }; disegna(); } }, h("span", {}, "+ Nuova partita")))),
     form || "", ...(gruppi.length ? gruppi : [h("div", { class: "pannello" }, h("p", {}, "Ancora nessuna partita inserita."))]));
+}
+
+// ---------- contenuti delle pagine (bozza → anteprima → pubblica) ----------
+const PAGINE_SITO = ["/", "/squadre.html", "/dal-1976.html", "/partite-risultati.html", "/galleria.html", "/il-club.html", "/sponsor.html", "/contatti.html", "/#news", "/#inizia"];
+
+function valoreCampo(c, dati) {
+  const v = dati ? dati[c.k] : undefined;
+  return v === undefined ? JSON.parse(JSON.stringify(c.d ?? (c.t === "bool" ? false : c.t === "righe" || c.t === "elenco" ? [] : ""))) : v;
+}
+
+// Disegna un campo del modulo; i valori si leggono con la funzione restituita da leggi().
+function campoModulo(c, valore, idBase) {
+  const id = idBase + "-" + c.k;
+  const riga = (corpo) => h("div", { class: "campo" }, h("label", { for: id }, c.e), corpo);
+  if (c.t === "nascosto") return { el: null, leggi: () => valore || "" };
+  if (c.t === "testo") { const i = h("input", { type: "text", id, value: valore, maxlength: 300 }); return { el: riga(i), leggi: () => i.value }; }
+  if (c.t === "testolungo") { const i = h("textarea", { id, rows: 4 }); i.value = valore; return { el: riga(i), leggi: () => i.value }; }
+  if (c.t === "bool") { const i = h("input", { type: "checkbox", id }); i.checked = !!valore; return { el: h("div", { class: "campo" }, h("label", { for: id, class: "spunta" }, i, " " + c.e)), leggi: () => i.checked }; }
+  if (c.t === "righe") { const i = h("textarea", { id, rows: Math.min(8, Math.max(3, (c.max || 4))) }); i.value = (valore || []).join("\n"); return { el: riga(i), leggi: () => i.value.split("\n").slice(0, c.max || 10) }; }
+  if (c.t === "link") {
+    const lista = h("datalist", { id: id + "-l" }, PAGINE_SITO.map((u) => h("option", { value: u })));
+    const i = h("input", { type: "text", id, value: valore, list: id + "-l", placeholder: "/squadre.html oppure https://…" });
+    return { el: riga([i, lista]), leggi: () => i.value };
+  }
+  if (c.t === "foto") {
+    let attuale = valore || "";
+    const anteprima = h("img", { class: "anteprima-foto", alt: "" });
+    const stato = h("small", {});
+    const mostra = () => { anteprima.style.display = attuale ? "" : "none"; if (attuale) anteprima.src = attuale; stato.textContent = attuale || "Nessuna foto"; };
+    const file = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", class: "nascosto-file" });
+    file.addEventListener("change", async () => {
+      if (!file.files[0]) return;
+      stato.textContent = "Carico la foto…";
+      const f = new FormData();
+      f.append("foto[]", file.files[0]);
+      try { attuale = (await api("foto-contenuto", f)).url; mostra(); } catch (err) { stato.textContent = err.message; }
+      file.value = "";
+    });
+    mostra();
+    return { el: h("div", { class: "campo" }, h("label", {}, c.e), anteprima, h("div", {}, h("button", { type: "button", class: "btn sec piccolo", onclick: () => file.click() }, h("span", {}, "Scegli o cambia foto")), " ",
+      h("button", { type: "button", class: "btn sec piccolo", onclick: () => { attuale = ""; mostra(); } }, h("span", {}, "Togli")), file), stato), leggi: () => attuale };
+  }
+  if (c.t === "elenco") {
+    const contenitore = h("div", { class: "elenco-voci" });
+    let voci = (valore || []).map((v) => ({ campi: null, dati: v }));
+    const disegna = () => {
+      contenitore.replaceChildren(...voci.map((voce, n) => {
+        const parti = c.campi.map((sc) => campoModulo(sc, valoreCampo(sc, voce.dati), idBase + "-" + c.k + n));
+        voce.parti = parti;
+        const titolo = (voce.dati.etichetta || voce.dati.eyebrow || (voce.dati.righe || [])[0] || c.voce) + "";
+        return h("div", { class: "voce-elenco" },
+          h("div", { class: "voce-testa" }, h("strong", {}, (n + 1) + ". " + titolo),
+            h("span", {}, h("button", { type: "button", class: "btn sec piccolo", disabled: n === 0, onclick: () => { leggiTutto(); [voci[n - 1], voci[n]] = [voci[n], voci[n - 1]]; disegna(); } }, h("span", {}, "↑")), " ",
+              h("button", { type: "button", class: "btn sec piccolo", disabled: n === voci.length - 1, onclick: () => { leggiTutto(); [voci[n + 1], voci[n]] = [voci[n], voci[n + 1]]; disegna(); } }, h("span", {}, "↓")), " ",
+              h("button", { type: "button", class: "btn pericolo piccolo", onclick: () => { if (confirm("Togliere questa voce?")) { leggiTutto(); voci.splice(n, 1); disegna(); } } }, h("span", {}, "Elimina")))),
+          h("div", { class: "griglia2" }, parti.map((x) => x.el)));
+      }));
+    };
+    const leggiTutto = () => { voci.forEach((voce) => { if (voce.parti) { voce.dati = Object.fromEntries(c.campi.map((sc, i) => [sc.k, voce.parti[i].leggi()])); } }); };
+    disegna();
+    return { el: h("div", { class: "campo" }, h("label", {}, c.e), contenitore,
+      h("p", {}, h("button", { type: "button", class: "btn sec piccolo", onclick: () => {
+        leggiTutto();
+        const nuova = Object.fromEntries(c.campi.map((sc) => [sc.k, sc.t === "bool" ? true : sc.t === "righe" ? ["", "", "", ""] : sc.k === "id" ? "v" + Date.now().toString(36) : sc.k === "k" ? "man" : ""]));
+        voci.push({ dati: nuova }); disegna();
+      } }, h("span", {}, "+ Aggiungi")))),
+    leggi: () => { leggiTutto(); return voci.map((v) => v.dati); } };
+  }
+  return { el: null, leggi: () => valore };
+}
+
+async function vistaPagina(corpo) {
+  const r = await api("contenuti");
+  const def = r.schema[vista.sezione];
+  const msg = h("div");
+  if (!def) { corpo.replaceChildren(h("div", { class: "pannello" }, "Sezione non trovata.")); return; }
+  const dati = r.bozza[vista.sezione] || {};
+  const parti = def.campi.map((c) => campoModulo(c, valoreCampo(c, dati), "p"));
+  const salva = async () => {
+    await api("contenuti-salva", { sezione: vista.sezione, dati: Object.fromEntries(def.campi.map((c, i) => [c.k, parti[i].leggi()])) });
+  };
+  const barra = h("div", { class: "pannello stato-bozza" },
+    h("span", { class: r.modificato ? "no" : "si" }, r.modificato ? "Ci sono modifiche non ancora pubblicate." : "Tutto pubblicato: il sito mostra questi contenuti."),
+    h("span", {}, h("a", { class: "btn sec piccolo", href: "/?anteprima=1", target: "_blank", rel: "noopener" }, h("span", {}, "Anteprima sul sito ↗"))));
+  corpo.replaceChildren(barra, h("form", { class: "pannello", onsubmit: (e) => e.preventDefault() },
+    h("h2", {}, def.titolo), def.aiuto && h("p", { class: "aiuto" }, def.aiuto),
+    parti.map((x) => x.el), msg,
+    h("p", {},
+      h("button", { type: "button", class: "btn sec", onclick: async () => { try { await salva(); msg.replaceChildren(messaggio("Bozza salvata. Per metterla online premi «Pubblica».", true)); } catch (err) { msg.replaceChildren(messaggio(err.message)); } } }, h("span", {}, "Salva la bozza")), " ",
+      h("button", { type: "button", class: "btn", onclick: async () => {
+        const nota = prompt("Vuoi aggiungere una nota a questa pubblicazione? (facoltativa)", "");
+        if (nota === null) return;
+        try { await salva(); await api("contenuti-pubblica", { nota }); msg.replaceChildren(messaggio("Pubblicato: il sito è aggiornato.", true)); setTimeout(disegna, 900); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+      } }, h("span", {}, "Salva e pubblica")), " ",
+      r.modificato && h("button", { type: "button", class: "btn pericolo", onclick: async () => { if (confirm("Scartare tutte le modifiche non pubblicate (di tutte le sezioni)?")) { await api("contenuti-scarta", {}); disegna(); } } }, h("span", {}, "Scarta le modifiche")))));
+}
+
+async function vistaVersioni(corpo) {
+  const [r, c] = await Promise.all([api("contenuti-versioni"), api("contenuti")]);
+  const msg = h("div");
+  corpo.replaceChildren(msg, h("div", { class: "pannello" }, h("h2", {}, "Pubblicazioni e versioni"),
+    h("p", { class: "aiuto" }, "Ogni pubblicazione salva una versione (le ultime 40). «Carica in bozza» rimette quella versione nelle sezioni: la controlli con l’anteprima e poi la pubblichi."),
+    c.modificato && h("p", { class: "no" }, "Attenzione: hai modifiche non pubblicate. Caricando una versione le sostituisci."),
+    r.voci.length ? h("table", { class: "tabella" }, h("tr", {}, h("th", {}, "Data e ora"), h("th", {}, "Chi"), h("th", {}, "Nota"), h("th", {}, "")),
+      r.voci.map((v) => h("tr", {}, h("td", {}, quando(v.quando)), h("td", {}, v.chi), h("td", {}, v.nota), h("td", {}, h("button", { class: "btn sec piccolo", onclick: async () => {
+        if (!confirm("Caricare questa versione nella bozza?")) return;
+        await api("contenuti-ripristina", { id: v.id }); msg.replaceChildren(messaggio("Versione caricata in bozza. Controllala con l’anteprima e poi pubblicala.", true));
+      } }, h("span", {}, "Carica in bozza")))))) : h("p", {}, "Ancora nessuna pubblicazione."),
+    c.modificato && h("p", {}, h("button", { class: "btn", onclick: async () => { try { await api("contenuti-pubblica", { nota: "Pubblicazione dalla pagina versioni" }); disegna(); } catch (err) { msg.replaceChildren(messaggio(err.message)); } } }, h("span", {}, "Pubblica la bozza attuale")))));
 }
 
 // ---------- registro attività e novità ----------

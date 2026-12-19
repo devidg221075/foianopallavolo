@@ -35,7 +35,7 @@ const SQUADRE = [
 
 function assicura_cartelle(): void
 {
-    foreach ([DATI, DATI . '/tmp', PUBLIC_JSON_DIR, FOTO_DIR, CALENDARIO_DIR] as $d) {
+    foreach ([DATI, DATI . '/tmp', PUBLIC_JSON_DIR, FOTO_DIR, CALENDARIO_DIR, SITE_ROOT . '/contenuti-dati', SITE_ROOT . '/assets/contenuti'] as $d) {
         if (!is_dir($d)) {
             @mkdir($d, 0755, true);
         }
@@ -447,7 +447,7 @@ function modifica_partite(callable $fn)
 // Le foto stanno sempre nelle cartelle del sito.
 // Documenti già in uso e quelli previsti per i contenuti del sito (pagine, menu, footer, slider, impostazioni):
 // le tabelle ci sono da subito, così gli aggiornamenti futuri non richiedono di rifare l'installazione.
-const DOCUMENTI = ['albums', 'utenti', 'attivita', 'tentativi', 'partite', 'contenuti', 'contenuti-bozza', 'pagine', 'menu', 'impostazioni'];
+const DOCUMENTI = ['albums', 'utenti', 'attivita', 'tentativi', 'partite', 'contenuti', 'contenuti-bozza', 'contenuti-versioni', 'pagine', 'menu', 'impostazioni'];
 
 function nome_documento(string $file): ?string
 {

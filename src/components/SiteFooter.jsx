@@ -4,12 +4,18 @@ import {
   PauseIcon,
   PlayIcon,
 } from "@phosphor-icons/react";
-import { SiteLink } from "./SiteLink";
 import { ASSET_BASE } from "../config";
 import { TEAMS } from "../data/teams";
-import { isHistoryPage } from "../lib/routes";
+import { Fragment } from "react";
+import { useSezione, righe } from "../lib/contenuti";
+import { useImpostazioni } from "../lib/impostazioni";
+import { isCurrent, useMenu } from "../lib/menu";
 
 export function SiteFooter({ motionOff, openContact, openTeam, setMotionOff }) {
+  const contatti = useImpostazioni();
+  const testi = useSezione("footer") || {};
+  const menu = useMenu();
+  const titolo = righe(testi.titolo, ["Restiamo", "in contatto."]);
   return (
     <footer id="contatti">
       <div className="footer-main section-wrap">
@@ -20,43 +26,49 @@ export function SiteFooter({ motionOff, openContact, openTeam, setMotionOff }) {
           />
         </a>
         <div className="footer-contact">
-          <span className="red-label">FOIANO PALLAVOLO · DAL 1976</span>
+          <span className="red-label">
+            {testi.kicker || "FOIANO PALLAVOLO · DAL 1976"}
+          </span>
           <h2>
-            Restiamo
-            <br />
-            in contatto.
+            {titolo.map((riga, indice) => (
+              <Fragment key={indice}>
+                {indice > 0 && <br />}
+                {riga}
+              </Fragment>
+            ))}
           </h2>
-          <a href="tel:+393339331480">
-            333 9331480 <ArrowUpRightIcon />
+          <a href={contatti.telefonoHref}>
+            {contatti.telefono} <ArrowUpRightIcon />
           </a>
-          <a href="mailto:marketing.foianopallavolo@gmail.com">
-            marketing.foianopallavolo@gmail.com <ArrowUpRightIcon />
+          <a href={"mailto:" + contatti.email}>
+            {contatti.email} <ArrowUpRightIcon />
           </a>
           <p>
-            Via Foro Boario
-            <br />
-            Foiano della Chiana (AR)
-            <br />
-            Matricola FIPAV 100460024
+            {contatti.righeIndirizzo.map((riga, indice) => (
+              <Fragment key={indice}>
+                {riga}
+                <br />
+              </Fragment>
+            ))}
+            Matricola FIPAV {contatti.matricola}
           </p>
         </div>
         <div className="footer-links">
           <span>IL CLUB</span>
-          <SiteLink to="home">Home</SiteLink>
-          <SiteLink to="squadre">Squadre</SiteLink>
-          <SiteLink
-            to="storia"
-            aria-current={isHistoryPage ? "page" : undefined}
-          >
-            Dal 1976
-          </SiteLink>
-          <SiteLink to="partite">Partite e risultati</SiteLink>
-          <SiteLink to="galleria">Galleria</SiteLink>
-          <SiteLink to="club">Il club</SiteLink>
-          <a href="/#news">News</a>
-          <SiteLink to="sponsor">Sponsor</SiteLink>
-          <SiteLink to="contatti">Contatti</SiteLink>
-          <button onClick={() => openContact()}>Vieni a giocare</button>
+          {menu
+            .filter((voce) => voce.pie)
+            .map((voce) => (
+              <a
+                key={voce.id}
+                href={voce.url}
+                aria-current={isCurrent(voce) ? "page" : undefined}
+              >
+                {voce.etichetta}
+              </a>
+            ))}
+          <button onClick={() => openContact()}>
+            {testi.pulsante || "Vieni a giocare"}
+          </button>
         </div>
         <div className="footer-links">
           <span>IN CAMPO</span>
@@ -65,13 +77,13 @@ export function SiteFooter({ motionOff, openContact, openTeam, setMotionOff }) {
               {item.name}
             </button>
           ))}
-          <span className="fipav">Matricola FIPAV 100460024</span>
+          <span className="fipav">Matricola FIPAV {contatti.matricola}</span>
         </div>
       </div>
       <div className="footer-bottom section-wrap">
         <span>
-          © {new Date().getFullYear()} Foiano Pallavolo · Tutti i diritti
-          riservati
+          © {new Date().getFullYear()}{" "}
+          {testi.copyright || "Foiano Pallavolo · Tutti i diritti riservati"}
         </span>
         <span className="footer-version">
           Versione sito 1.12{" "}
@@ -131,7 +143,7 @@ export function SiteFooter({ motionOff, openContact, openTeam, setMotionOff }) {
           </a>
         </span>
         <span className="footer-disclaimer">
-          Foto dimostrative · Calendari in aggiornamento
+          {testi.avviso ?? "Foto dimostrative · Calendari in aggiornamento"}
         </span>
         <button onClick={() => setMotionOff((current) => !current)}>
           {motionOff ? <PlayIcon /> : <PauseIcon />}{" "}

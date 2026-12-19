@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { HERO_SLIDES } from "./data/heroSlides";
+import { useHeroSlides } from "./data/heroSlides";
 import { TEAMS } from "./data/teams";
 import {
   currentTeamId,
@@ -29,6 +29,7 @@ import { Modal } from "./components/Modal";
 import { HomePage } from "./pages/HomePage";
 export function App() {
   const [slideIndex, setSlideIndex] = useState(0);
+  const HERO_SLIDES = useHeroSlides();
   const [heroPaused, setHeroPaused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [teamsMenuOpen, setTeamsMenuOpen] = useState(false);
@@ -108,7 +109,7 @@ export function App() {
       8000,
     );
     return () => clearInterval(timer);
-  }, [heroPaused, motionOff, dialog, lightbox]);
+  }, [HERO_SLIDES.length, heroPaused, motionOff, dialog, lightbox]);
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 35);
     window.addEventListener("scroll", onScroll, {
