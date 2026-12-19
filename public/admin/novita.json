@@ -1,0 +1,106 @@
+{
+  "versione": "2.5.1",
+  "voci": [
+    {
+      "versione": "2.5.1",
+      "data": "2026-12-19",
+      "titolo": "Classifiche, scorciatoie, schermi grandi e menu a fisarmonica",
+      "dettagli": [
+        "Panoramica: in alto a destra le classifiche. Serie C si aggiorna da sola con la FIPAV; la Prima Divisione si compila a mano da «Squadre e rose › Classifica Prima Div.».",
+        "Nuovi riquadri «Serie C · altre gare» (la giornata in corso del girone) e «Calendari e risultati» con scorciatoie al girone FIPAV e al calendario di ogni squadra.",
+        "Il contenuto usa tutta la larghezza degli schermi grandi, con moduli su due colonne.",
+        "Menu laterale a fisarmonica: i gruppi si aprono e chiudono, si apre solo quello della pagina in uso.",
+        "Tutto il backoffice usa il font Inter."
+      ]
+    },
+    {
+      "versione": "2.5.0",
+      "data": "2026-12-19",
+      "titolo": "Nuova panoramica, pagine delle squadre, Sponsor, nuove pagine e statistiche",
+      "dettagli": [
+        "Nuova schermata iniziale «Panoramica»: prossima partita, cose da completare, scorciatoie, statistiche di navigazione, partite e risultati con filtro per squadra, ultime modifiche. Menu laterale scuro e riquadri morbidi, sul modello del mock-up.",
+        "Squadre e rose: testi e foto delle 5 pagine squadra; per Serie C e Prima Divisione anche rosa (aggiungi atleti con foto semplice, nome, ruolo, numero) e staff.",
+        "Pagina Sponsor modificabile, con i loghi dei partner (e link al loro sito).",
+        "Nuove pagine: crea pagine con blocchi (testo, foto e testo, foto grande, galleria, schede, video YouTube, citazione, banda rossa, elenco). Indirizzo pulito /nome.html, menu automatico, mappa del sito per Google, anteprima prima di pubblicare.",
+        "Statistiche di navigazione anonime: nessun cookie, nessun dato personale, restano sul tuo server."
+      ]
+    },
+    {
+      "versione": "2.4.0",
+      "data": "2026-12-19",
+      "titolo": "Il club, Dal 1976 e Notizie dal backoffice (tappa 2)",
+      "dettagli": [
+        "Nuove voci in «Pagine del sito»: Il club, Dal 1976 · storia e Notizie. Titoli, testi, foto, valori, domande frequenti e capitoli della storia si modificano e si pubblicano come le altre pagine (bozza, anteprima, versioni).",
+        "Notizie: si possono aggiungere, togliere e riordinare le notizie della rassegna stampa (Home e Dal 1976).",
+        "Telefono ed e-mail nelle finestre di contatto e nella fascia rossa della pagina Il club seguono ora «Contatti del club»."
+      ]
+    },
+    {
+      "versione": "2.3.0",
+      "data": "2026-12-19",
+      "titolo": "Importazione di album e partite già presenti",
+      "dettagli": [
+        "Album e partite: pulsante «Importa gli album già presenti sul sito», per gestirli dal backoffice (copertina, anno, squadra, nascondere, aggiungere foto).",
+        "Partite e risultati: la Serie C automatica da FIPAV compare nell'elenco; ogni gara si può correggere a mano e si può tornare all'automatico eliminando la correzione."
+      ]
+    },
+    {
+      "versione": "2.2.0",
+      "data": "2026-12-19",
+      "titolo": "Contenuti delle pagine dal backoffice (tappa 1)",
+      "dettagli": [
+        "Nuovo menu «Pagine del sito»: slider della Home (foto, titoli, pulsanti), menu, footer, pagina Contatti e contatti del club.",
+        "Le modifiche restano in bozza: anteprima sul sito, poi «Salva e pubblica». Ogni pubblicazione salva una versione che si può ricaricare.",
+        "Foto caricabili dal computer (convertite in WebP).",
+        "Telefono, e-mail e indirizzo si cambiano in un punto solo e valgono per footer e Contatti."
+      ]
+    },
+    {
+      "versione": "2.1.0",
+      "data": "2026-12-19",
+      "titolo": "Installazione guidata, database e partite a mano",
+      "dettagli": [
+        "Installazione guidata: codice, controllo del server, database MySQL (facoltativo) e primo utente.",
+        "Database MySQL con copia di sicurezza su file e ripristino automatico se il database non risponde.",
+        "Pulsante per scaricare il backup dei dati.",
+        "Sezione Partite e risultati: le partite inserite a mano compaiono sul sito insieme a quelle FIPAV.",
+        "Database già pronto per i contenuti delle pagine (documenti, versioni, foto): i prossimi aggiornamenti non richiedono di rifare l'installazione."
+      ]
+    },
+    {
+      "versione": "2.0.0",
+      "data": "2026-12-19",
+      "titolo": "Backoffice della galleria",
+      "dettagli": [
+        "Nuovo backoffice in /admin: caricamento delle partite da link (Drive, Dropbox, ZIP sul sito) o con foto singole.",
+        "Partite con squadra del club, squadra di casa, squadra ospite e data; la galleria le raggruppa per anno e per squadra.",
+        "Utenti con accesso personale, registro delle attività e novità del sito.",
+        "Sponsor: tolto il listino prezzi, al suo posto l'invito a contattare la società."
+      ]
+    },
+    {
+      "versione": "1.9.0",
+      "data": "2026-12-19",
+      "titolo": "Nuovi album: Cortona e Firenze Ovest",
+      "dettagli": [
+        "Album Cortona – Foiano Pallavolo (121 foto) e Foiano Pallavolo – Firenze Ovest (152 foto), partite del 7 dicembre 2026."
+      ]
+    },
+    {
+      "versione": "1.8.0",
+      "data": "2026-12-16",
+      "titolo": "Nuovo album: Foiano – Polisportiva Savinese",
+      "dettagli": [
+        "Album della partita del 29 novembre 2026, Serie C maschile (64 foto)."
+      ]
+    },
+    {
+      "versione": "1.0.0",
+      "data": "2026-12-15",
+      "titolo": "Sito completo fino a questa data",
+      "dettagli": [
+        "Pagine del club, squadre, rosa dei giocatori, calendario e risultati FIPAV, galleria con gli album, loghi dei 50 anni e mascotte, sezione Dal 1976."
+      ]
+    }
+  ]
+}
