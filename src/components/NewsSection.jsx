@@ -1,7 +1,8 @@
 import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
-import { NEWS } from "../data/news";
+import { useNews } from "../data/news";
 
 export function NewsSection({ variant = "home" }) {
+  const notizie = useNews();
   return (
     <section
       className={
@@ -38,7 +39,9 @@ export function NewsSection({ variant = "home" }) {
         Rassegna stampa · Le nostre sintesi, le fonti originali.
       </p>
       <div className="club-news-grid">
-        {NEWS.map((item, index) => (
+        {notizie.map((item, indice) => {
+          const index = indice % 3;
+          return (
           <article
             key={item.id}
             id={variant === "history" ? item.id : undefined}
@@ -89,7 +92,8 @@ export function NewsSection({ variant = "home" }) {
               </a>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

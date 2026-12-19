@@ -20,3 +20,9 @@ Decisioni prese con il committente:
 2. **Il club** e **Dal 1976** (storia), notizie.
 3. Pagine **squadre** e **sponsor**.
 4. **Nuove pagine** con blocchi.
+
+
+## Stato tappe
+- Tappa 1 (2.2.0): Home·slider, menu, footer, Contatti, contatti del club.
+- Tappa 2 (2.4.0): Il club, Dal 1976, Notizie (rassegna stampa, `useNews`), contatti nelle finestre/fascia rossa da «Contatti del club».
+- Tappa 3: pagine squadre e Sponsor. Tappa 4: nuove pagine con blocchi.

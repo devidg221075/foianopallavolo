@@ -14,6 +14,7 @@ import { StandingsTable } from "./StandingsTable";
 import { ASSET_BASE } from "../config";
 import { TEAMS } from "../data/teams";
 import { useFipav } from "../hooks/useFipav";
+import { useImpostazioni } from "../lib/impostazioni";
 
 export function Modal({
   closeDialog,
@@ -29,6 +30,7 @@ export function Modal({
   setEmailPrepared,
 }) {
   const { standings, updatedAt, live } = useFipav();
+  const club = useImpostazioni();
   const [contactName, setContactName] = useState("");
   const [contactMessage, setContactMessage] = useState("");
   function prepareEmail() {
@@ -38,7 +40,7 @@ sono ${contactName}.
 ${contactMessage}
 
 Interesse: ${contactInterest}`;
-    window.location.href = `mailto:marketing.foianopallavolo@gmail.com?subject=${encodeURIComponent(contactInterest + " - " + contactName)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${club.email}?subject=${encodeURIComponent(contactInterest + " - " + contactName)}&body=${encodeURIComponent(body)}`;
     setEmailPrepared(true);
   }
   return (
@@ -261,16 +263,16 @@ Interesse: ${contactInterest}`;
               {emailPrepared && (
                 <p className="form-status" role="status">
                   <CheckIcon /> Email preparata. Se l'app non si apre, scrivi a
-                  marketing.foianopallavolo@gmail.com.
+                  {club.email}.
                 </p>
               )}
             </form>
             <div className="contact-alternatives">
-              <a href="tel:+393339331480">
+              <a href={club.telefonoHref}>
                 <PhoneIcon />
-                333 9331480
+                {club.telefono}
               </a>
-              <a href="mailto:marketing.foianopallavolo@gmail.com">
+              <a href={"mailto:" + club.email}>
                 <EnvelopeSimpleIcon />
                 Scrivi direttamente
               </a>

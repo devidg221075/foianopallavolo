@@ -2,16 +2,27 @@ import { useState } from "react";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import { NewsSection } from "../components/NewsSection";
 import { HISTORY_CHAPTERS } from "../data/history";
+import { fotoUrl, righe, useSezione } from "../lib/contenuti";
+
+const A_CAPO = (testo) =>
+  String(testo).split("\n").flatMap((riga, i) => (i ? [<br key={i} />, riga] : [riga]));
 
 export function HistoryPage({ openContact }) {
+  const t = useSezione("storia") || {};
+  const v = (chiave, predefinito) => t[chiave] || predefinito;
+  const capitoli =
+    Array.isArray(t.capitoli) && t.capitoli.length >= 2
+      ? t.capitoli.map((c) => ({ date: c.data, label: c.etichetta, title: c.titolo, text: c.testo }))
+      : HISTORY_CHAPTERS;
+  const N = capitoli.length;
   const [activeChapter, setActiveChapter] = useState(0);
-  const chapter = HISTORY_CHAPTERS[activeChapter];
+  const chapter = capitoli[Math.min(activeChapter, N - 1)];
   function onTabKeyDown(event) {
     let next = activeChapter;
-    if (event.key === "ArrowRight") next = (activeChapter + 1) % 4;
-    else if (event.key === "ArrowLeft") next = (activeChapter + 3) % 4;
+    if (event.key === "ArrowRight") next = (activeChapter + 1) % N;
+    else if (event.key === "ArrowLeft") next = (activeChapter + N - 1) % N;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = 3;
+    else if (event.key === "End") next = N - 1;
     else return;
     event.preventDefault();
     setActiveChapter(next);
@@ -22,7 +33,7 @@ export function HistoryPage({ openContact }) {
       <section className="teams-hero on-red history-master-hero">
         <img
           className="teams-hero-photo"
-          src="/assets/story.webp"
+          src={fotoUrl(t.hero_foto, "/assets/story.webp")}
           alt="Atleti e atlete in maglia rossa festeggiano insieme, immagine dimostrativa"
           fetchPriority="high"
         />
@@ -33,14 +44,14 @@ export function HistoryPage({ openContact }) {
             <span>/</span>DAL 1976
           </div>
           <h1>
-            <span>DAL 1976.</span>
-            <span>SEMPRE</span>
-            <span>IN CAMPO.</span>
+            {righe(t.hero_titolo, ["DAL 1976.", "SEMPRE", "IN CAMPO."]).map((riga) => (
+              <span key={riga}>{riga}</span>
+            ))}
           </h1>
           <p>
-            Le persone cambiano.
-            <br />
-            La passione resta.
+            {righe(t.hero_sub, ["Le persone cambiano.", "La passione resta."]).map((riga, i) => (
+              <span key={riga}>{i ? <br /> : null}{riga}</span>
+            ))}
           </p>
         </div>
         <div className="history-hero-50">
@@ -59,9 +70,9 @@ export function HistoryPage({ openContact }) {
         <span>1976 — 2026</span>
         <strong>50</strong>
         <p>
-          ANNI DI VOLLEY.
-          <br />
-          UNA SOLA FAMIGLIA.
+          {righe(t.anniv_testo, ["ANNI DI VOLLEY.", "UNA SOLA FAMIGLIA."]).map((riga, i) => (
+            <span key={riga}>{i ? <br /> : null}{riga}</span>
+          ))}
         </p>
         <a href="#capitoli">
           Ripercorri la storia <ArrowRightIcon />
@@ -69,40 +80,32 @@ export function HistoryPage({ openContact }) {
       </div>
       <section className="history-intro teams-wrap">
         <div data-reveal>
-          <div className="teams-kicker">LE NOSTRE RADICI</div>
+          <div className="teams-kicker">{v("intro_kicker", "LE NOSTRE RADICI")}</div>
           <h2>
-            Una storia di sport.
+            {v("intro_titolo1", "Una storia di sport.")}
             <br />
-            <em>Prima di tutto, di persone.</em>
+            <em>{v("intro_titolo2", "Prima di tutto, di persone.")}</em>
           </h2>
         </div>
         <div>
           <p>
-            Dal 1976 Foiano Pallavolo è un punto d’incontro per chi ama questo
-            sport. Una società cresciuta con il territorio, grazie all’impegno
-            di atleti, allenatori, dirigenti, volontari e famiglie.
+            {v("intro_testo1", "Dal 1976 Foiano Pallavolo è un punto d’incontro per chi ama questo sport. Una società cresciuta con il territorio, grazie all’impegno di atleti, allenatori, dirigenti, volontari e famiglie.")}
           </p>
           <p>
-            Educare al rispetto, imparare a stare insieme, trovare il proprio
-            posto in squadra: sono i valori con cui è cominciato tutto. E con
-            cui continuiamo a entrare in palestra.
+            {v("intro_testo2", "Educare al rispetto, imparare a stare insieme, trovare il proprio posto in squadra: sono i valori con cui è cominciato tutto. E con cui continuiamo a entrare in palestra.")}
           </p>
         </div>
       </section>
       <section className="history-chapters teams-wrap" id="capitoli">
-        <div className="teams-kicker">I CAPITOLI DELLA NOSTRA STORIA</div>
-        <h2>
-          Il tempo passa.
-          <br />
-          La passione si tramanda.
-        </h2>
+        <div className="teams-kicker">{v("cap_kicker", "I CAPITOLI DELLA NOSTRA STORIA")}</div>
+        <h2>{A_CAPO(v("cap_titolo", "Il tempo passa.\nLa passione si tramanda."))}</h2>
         <div
           className="history-tabs"
           role="tablist"
           aria-label="Capitoli della storia"
           onKeyDown={onTabKeyDown}
         >
-          {HISTORY_CHAPTERS.map((chapterItem, index) => (
+          {capitoli.map((chapterItem, index) => (
             <button
               key={chapterItem.date}
               id={"chapter-" + index}
@@ -147,22 +150,13 @@ export function HistoryPage({ openContact }) {
             <em>Per tutti, Caronte.</em>
           </div>
           <div className="history-caronte-copy">
-            <div className="teams-kicker">UNA PRESENZA CHE RESTA</div>
-            <h2>
-              La nostra casa.
-              <br />
-              Il suo nome.
-            </h2>
+            <div className="teams-kicker">{v("caronte_kicker", "UNA PRESENZA CHE RESTA")}</div>
+            <h2>{A_CAPO(v("caronte_titolo", "La nostra casa.\nIl suo nome."))}</h2>
             <p>
-              Socio fondatore e storico presidente, Loredano Vannuccini ha
-              accompagnato generazioni di atleti. La sua scomparsa, nell’ottobre
-              2025, ha lasciato un vuoto nella famiglia della pallavolo
-              foianese.
+              {v("caronte_testo1", "Socio fondatore e storico presidente, Loredano Vannuccini ha accompagnato generazioni di atleti. La sua scomparsa, nell’ottobre 2025, ha lasciato un vuoto nella famiglia della pallavolo foianese.")}
             </p>
             <p>
-              Il 20 settembre 2026 il Palazzetto dello Sport di Foiano della
-              Chiana è stato intitolato alla sua memoria. Un legame che continua
-              ogni volta che una nuova squadra entra in campo.
+              {v("caronte_testo2", "Il 20 settembre 2026 il Palazzetto dello Sport di Foiano della Chiana è stato intitolato alla sua memoria. Un legame che continua ogni volta che una nuova squadra entra in campo.")}
             </p>
             <a
               className="button white"
@@ -177,16 +171,14 @@ export function HistoryPage({ openContact }) {
       </section>
       <section className="history-talent teams-wrap">
         <div>
-          <div className="teams-kicker">DAL NOSTRO VIVAIO</div>
+          <div className="teams-kicker">{v("talento_kicker", "DAL NOSTRO VIVAIO")}</div>
           <h2>
-            Il primo campo,
+            {v("talento_titolo1", "Il primo campo,")}
             <br />
-            <em>non si dimentica.</em>
+            <em>{v("talento_titolo2", "non si dimentica.")}</em>
           </h2>
           <p>
-            La storia di Alessandro Fei unisce le origini a Foiano ai grandi
-            palcoscenici della pallavolo. Un esempio di quanto lontano possa
-            arrivare una passione nata in una palestra di provincia.
+            {v("talento_testo", "La storia di Alessandro Fei unisce le origini a Foiano ai grandi palcoscenici della pallavolo. Un esempio di quanto lontano possa arrivare una passione nata in una palestra di provincia.")}
           </p>
         </div>
         <div className="history-fei">
@@ -207,14 +199,14 @@ export function HistoryPage({ openContact }) {
       <section className="teams-join on-red">
         <div className="teams-wrap">
           <div>
-            <h2>ANCHE TU SEI LA NOSTRA STORIA.</h2>
-            <p>Una fotografia, un ricordo, una stagione da raccontare.</p>
+            <h2>{v("banner_titolo", "ANCHE TU SEI LA NOSTRA STORIA.")}</h2>
+            <p>{v("banner_testo", "Una fotografia, un ricordo, una stagione da raccontare.")}</p>
           </div>
           <button
             className="button white"
             onClick={() => openContact("Storia e archivio Foiano Pallavolo")}
           >
-            Condividi un ricordo <ArrowRightIcon />
+            {v("banner_pulsante", "Condividi un ricordo")} <ArrowRightIcon />
           </button>
         </div>
       </section>

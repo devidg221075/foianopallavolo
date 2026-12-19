@@ -1,6 +1,16 @@
 {
-  "versione": "2.3.0",
+  "versione": "2.4.0",
   "voci": [
+    {
+      "versione": "2.4.0",
+      "data": "2026-12-19",
+      "titolo": "Il club, Dal 1976 e Notizie dal backoffice (tappa 2)",
+      "dettagli": [
+        "Nuove voci in «Pagine del sito»: Il club, Dal 1976 · storia e Notizie. Titoli, testi, foto, valori, domande frequenti e capitoli della storia si modificano e si pubblicano come le altre pagine (bozza, anteprima, versioni).",
+        "Notizie: si possono aggiungere, togliere e riordinare le notizie della rassegna stampa (Home e Dal 1976).",
+        "Telefono ed e-mail nelle finestre di contatto e nella fascia rossa della pagina Il club seguono ora «Contatti del club»."
+      ]
+    },
     {
       "versione": "2.3.0",
       "data": "2026-12-19",

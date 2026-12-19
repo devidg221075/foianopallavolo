@@ -1,3 +1,5 @@
+import { useSezione } from "../lib/contenuti";
+
 export const NEWS = [
   {
     id: "cinquanta-anni",
@@ -48,3 +50,23 @@ function getFeaturedNews(date = new Date()) {
 }
 
 export const featuredNews = getFeaturedNews();
+
+// Notizie: quelle salvate dal backoffice, altrimenti quelle scritte qui.
+// Il riquadro grande in Home (hero) resta legato alla notizia con lo stesso id.
+export function useNews() {
+  const salvate = useSezione("news");
+  if (!salvate || !Array.isArray(salvate.voci) || !salvate.voci.length) return NEWS;
+  return salvate.voci
+    .filter((voce) => voce && voce.title)
+    .map((voce, indice) => {
+      const base = NEWS.find((item) => item.id === voce.id);
+      return {
+        ...(base || {}),
+        ...voce,
+        id: voce.id || "notizia-" + (indice + 1),
+        iso: voce.iso || base?.iso || "",
+        url: voce.url || base?.url || "#",
+        source: voce.source || base?.source || "",
+      };
+    });
+}

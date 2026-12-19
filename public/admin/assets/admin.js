@@ -172,7 +172,7 @@ function schermataAccesso() {
 const VOCI_MENU = [
   { gruppo: "Galleria fotografica", voci: [["elenco", "Album e partite"], ["nuovo-partita", "+ Nuova partita"], ["nuovo-album", "+ Nuovo album"]] },
   { gruppo: "Calendario e risultati", voci: [["calendario", "Partite e risultati"], ["calendario-nuova", "+ Nuova partita da giocare"]] },
-  { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:contatti", "Pagina Contatti"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
+  { gruppo: "Pagine del sito", voci: [["pagina:home", "Home · slider"], ["pagina:menu", "Menu"], ["pagina:footer", "Footer"], ["pagina:club", "Il club"], ["pagina:storia", "Dal 1976 · storia"], ["pagina:news", "Notizie"], ["pagina:contatti", "Pagina Contatti"], ["pagina:impostazioni", "Contatti del club"], ["versioni", "Pubblicazioni e versioni"]] },
   { gruppo: "Amministrazione", voci: [["utenti", "Utenti"], ["attivita", "Registro attività"], ["novita", "Novità del sito"], ["server", "Controllo del server"]] },
 ];
 
