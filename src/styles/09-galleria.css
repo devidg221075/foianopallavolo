@@ -276,3 +276,30 @@
 .gallery-home {
   padding-block: 20px 70px;
 }
+
+.gallery-year-group + .gallery-year-group {
+  margin-top: 44px;
+}
+.gallery-year {
+  font-family: Poppins, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--red);
+  margin: 0 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--line);
+}
+.gallery-loading {
+  padding-block: 60px;
+  color: var(--muted);
+}
+.gallery-team {
+  font-family: Inter, sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 22px 0 14px;
+}

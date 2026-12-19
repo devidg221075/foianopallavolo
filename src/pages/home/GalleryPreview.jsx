@@ -1,10 +1,11 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { AlbumCard } from "../../components/AlbumCard";
 import { SectionHeading } from "../../components/SectionHeading";
-import { ALBUMS } from "../../data/gallery";
+import { useAlbums } from "../../hooks/useAlbums";
 
 // Anteprima della Galleria in home: gli ultimi album.
 export function GalleryPreview() {
+  const { albums } = useAlbums();
   return (
     <section className="gallery-home section-wrap" id="galleria">
       <SectionHeading
@@ -17,7 +18,7 @@ export function GalleryPreview() {
         Momenti da ricordare.
       </SectionHeading>
       <div className="gallery-albums">
-        {ALBUMS.slice(0, 3).map((album) => (
+        {albums.slice(0, 3).map((album) => (
           <AlbumCard key={album.id} album={album} />
         ))}
       </div>

@@ -1,0 +1,410 @@
+"use strict";
+// Backoffice Foiano Pallavolo - gestione della galleria. Nessuna libreria: JavaScript semplice.
+
+const app = document.getElementById("app");
+let csrf = "";
+let sessione = null;
+let albums = [];
+let vista = { nome: "elenco" };
+let timer = null;
+
+const MESI = ["", "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+// Piccolo costruttore di elementi: sempre textContent, mai innerHTML, così i testi non possono inserire codice.
+function h(tag, attrs, ...figli) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else if (k === "style") el.style.cssText = v; // via CSSOM: la CSP vieta solo l'attributo style scritto nell'HTML
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of figli.flat()) {
+    if (f == null || f === false) continue;
+    el.append(f.nodeType ? f : document.createTextNode(String(f)));
+  }
+  return el;
+}
+
+async function api(azione, dati, metodo) {
+  const post = dati !== undefined || metodo === "POST";
+  const opzioni = { method: post ? "POST" : "GET", credentials: "same-origin", headers: {} };
+  if (post) {
+    opzioni.headers["X-CSRF"] = csrf;
+    if (dati instanceof FormData) opzioni.body = dati;
+    else {
+      opzioni.headers["Content-Type"] = "application/json";
+      opzioni.body = JSON.stringify(dati || {});
+    }
+  }
+  const r = await fetch("api.php?a=" + azione, opzioni);
+  let json = {};
+  try {
+    json = await r.json();
+  } catch {
+    json = { errore: "Risposta non valida dal server (" + r.status + ")." };
+  }
+  if (!r.ok) {
+    if (r.status === 401 && azione !== "accedi") {
+      sessione = null;
+      disegna();
+    }
+    throw new Error(json.errore || "Errore " + r.status);
+  }
+  return json;
+}
+
+function dataIt(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? Number(m[3]) + " " + MESI[Number(m[2])] + " " + m[1] : "";
+}
+
+function messaggio(testo, ok) {
+  return h("p", { class: "msg" + (ok ? " ok" : ""), role: "status" }, testo);
+}
+
+function mostra(contenuto) {
+  app.replaceChildren(...[].concat(contenuto));
+}
+
+// ---------- accesso ----------
+function logo() {
+  return h("img", { src: "/assets/logo-ufficiale-fondo-rosso.png", alt: "Foiano Pallavolo" });
+}
+
+function schermataAccesso() {
+  const msg = h("div");
+  const installato = sessione.installato;
+  const campi = installato
+    ? [["email", "E-mail", "email"], ["password", "Password", "password"]]
+    : [["codice", "Codice di installazione", "text"], ["nome", "Il tuo nome", "text"], ["email", "E-mail", "email"], ["password", "Password (almeno 12 caratteri)", "password"]];
+  const inputs = {};
+  const form = h("form", { onsubmit: async (e) => {
+    e.preventDefault();
+    const dati = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
+    try {
+      await api(installato ? "accedi" : "installa", dati);
+      if (!installato) await api("accedi", { email: dati.email, password: dati.password });
+      await avvia();
+    } catch (err) {
+      msg.replaceChildren(messaggio(err.message));
+    }
+  } },
+  campi.flatMap(([k, etichetta, tipo]) => {
+    inputs[k] = h("input", { type: tipo, id: "c-" + k, required: true, autocomplete: k === "password" ? (installato ? "current-password" : "new-password") : k === "email" ? "username" : "off" });
+    return [h("label", { for: "c-" + k }, etichetta), inputs[k]];
+  }).concat([h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, installato ? "Accedi" : "Crea il primo utente")))]));
+  mostra(h("div", { class: "login" }, logo(),
+    h("h2", {}, installato ? "Backoffice galleria" : "Prima configurazione"),
+    !installato && h("p", { class: "aiuto" }, "Il codice di installazione è nel file admin/dati/codice-installazione.txt: aprilo da cPanel → Gestione file."),
+    msg, form));
+}
+
+// ---------- struttura ----------
+function barra() {
+  return h("header", { class: "barra" }, logo(), h("h1", {}, "Backoffice galleria"), h("span", { class: "spazio" }),
+    h("button", { class: "link", onclick: () => { vista = { nome: "elenco" }; disegna(); } }, "Album"),
+    h("button", { class: "link", onclick: () => { vista = { nome: "utenti" }; disegna(); } }, "Utenti"),
+    h("button", { class: "link", onclick: () => { vista = { nome: "server" }; disegna(); } }, "Server"),
+    h("button", { class: "link", onclick: async () => { await api("esci", {}); sessione.utente = null; disegna(); } }, "Esci (" + sessione.utente.nome + ")"));
+}
+
+function disegna() {
+  clearTimeout(timer);
+  if (!sessione || !sessione.utente) return schermataAccesso();
+  const corpo = h("main");
+  mostra([barra(), corpo]);
+  if (vista.nome === "elenco") return vistaElenco(corpo);
+  if (vista.nome === "nuovo") return vistaNuovo(corpo);
+  if (vista.nome === "album") return vistaAlbum(corpo);
+  if (vista.nome === "utenti") return vistaUtenti(corpo);
+  if (vista.nome === "server") return vistaServer(corpo);
+}
+
+async function ricarica() {
+  albums = (await api("album")).album;
+}
+
+// ---------- elenco album per anno e squadra ----------
+function annoDi(a) {
+  return a.year || ((a.matchDate || a.date || "").match(/(19|20)\d\d/) || [""])[0];
+}
+
+function vistaElenco(corpo) {
+  const ordina = async () => {
+    try {
+      await ricarica();
+    } catch {
+      return;
+    }
+    if (vista.nome !== "elenco") return;
+    corpo.replaceChildren(...contenutoElenco());
+    if (albums.some((a) => a.status === "working" || a.status === "queued")) timer = setTimeout(ordina, 2500);
+  };
+  corpo.replaceChildren(h("p", { class: "caricamento" }, "Caricamento…"));
+  ordina();
+}
+
+function contenutoElenco() {
+  const nodi = [h("div", { class: "azioni" },
+    h("button", { class: "btn", onclick: () => { vista = { nome: "nuovo", tipo: "partita" }; disegna(); } }, h("span", {}, "+ Nuova partita")),
+    h("button", { class: "btn sec", onclick: () => { vista = { nome: "nuovo", tipo: "album" }; disegna(); } }, h("span", {}, "+ Album (evento, squadra, storia)")))];
+  if (!albums.length) {
+    nodi.push(messaggio("Qui compaiono gli album creati dal backoffice. Gli album già presenti sul sito (fatti prima) restano gestiti dal codice del sito."));
+    return nodi;
+  }
+  const anni = [...new Set(albums.map(annoDi))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : b.localeCompare(a)));
+  for (const anno of anni) {
+    nodi.push(h("h2", { class: "anno" }, anno || "Senza anno"));
+    const dellAnno = albums.filter((a) => annoDi(a) === anno);
+    const squadre = [...new Set(dellAnno.map((a) => a.team || "altro"))];
+    for (const sq of squadre) {
+      nodi.push(h("h3", { class: "squadra" }, sessione.squadre[sq] || "Altro"));
+      nodi.push(h("div", { class: "elenco" }, dellAnno.filter((a) => (a.team || "altro") === sq).map(scheda)));
+    }
+  }
+  return nodi;
+}
+
+function badge(a) {
+  if (a.status === "error") return h("span", { class: "tag err" }, "Errore");
+  if (a.status === "working" || a.status === "queued") return h("span", { class: "tag bozza" }, "In elaborazione");
+  return a.published ? h("span", { class: "tag ok" }, "Online") : h("span", { class: "tag bozza" }, "Bozza (non visibile)");
+}
+
+function scheda(a) {
+  const copertina = a.photos.find((f) => f.file === a.cover) || a.photos[0];
+  const lavoro = a.status === "working" || a.status === "queued";
+  return h("article", { class: "scheda" },
+    h("div", { class: "foto", style: copertina ? "background-image:url(/assets/galleria-extra/" + a.id + "/" + copertina.file + "-t.webp)" : "" }),
+    h("div", { class: "corpo" },
+      h("strong", {}, a.title),
+      h("small", {}, [a.date, a.competition].filter(Boolean).join(" · ") + (a.photos.length ? " · " + a.photos.length + " foto" : "")),
+      h("div", {}, badge(a)),
+      lavoro && [h("small", {}, a.step), h("div", { class: "barra-avanzamento" }, h("i", { style: "width:" + (a.progress || 0) + "%" }))],
+      a.status === "error" && h("small", {}, a.step),
+      h("div", { class: "riga" }, h("button", { class: "btn piccolo", onclick: () => { vista = { nome: "album", id: a.id }; disegna(); } }, h("span", {}, "Apri e modifica")))));
+}
+
+// ---------- nuova partita / nuovo album ----------
+function selezionaFile(input) {
+  return [...input.files];
+}
+
+async function caricaFoto(id, files, stato) {
+  const gruppo = 4;
+  let fatte = 0;
+  const tot = { aggiunte: 0, doppie: 0, errori: 0 };
+  for (let i = 0; i < files.length; i += gruppo) {
+    const fd = new FormData();
+    fd.append("id", id);
+    files.slice(i, i + gruppo).forEach((f) => fd.append("foto[]", f));
+    stato("Caricamento foto " + Math.min(i + gruppo, files.length) + " di " + files.length + "…");
+    const r = await api("carica", fd);
+    tot.aggiunte += r.aggiunte; tot.doppie += r.doppie; tot.errori += r.errori;
+    fatte += gruppo;
+  }
+  return tot;
+}
+
+function vistaNuovo(corpo) {
+  const partita = vista.tipo === "partita";
+  const f = {};
+  const msg = h("div");
+  const campo = (chiave, etichetta, el, aiuto) => { f[chiave] = el; return h("div", {}, h("label", { for: "n-" + chiave }, etichetta), el, aiuto && h("p", { class: "aiuto" }, aiuto)); };
+  const inp = (tipo, extra) => h("input", Object.assign({ type: tipo }, extra));
+  const squadre = h("select", { id: "n-squadra" }, Object.entries(sessione.squadre).map(([k, v]) => h("option", { value: k }, v)));
+  const scambia = () => { const t = f.casa.value; f.casa.value = f.trasferta.value; f.trasferta.value = t; };
+  const lista = h("datalist", { id: "elenco-squadre" }, [...new Set(albums.flatMap((a) => [a.home, a.away]).filter(Boolean).concat(["Foiano Pallavolo"]))].map((n) => h("option", { value: n })));
+  const files = h("input", { type: "file", id: "n-files", multiple: true, accept: "image/jpeg,image/png,image/webp" });
+  f.files = files;
+
+  const form = h("form", { class: "pannello", onsubmit: async (e) => {
+    e.preventDefault();
+    const bottone = form.querySelector("button[type=submit]");
+    bottone.disabled = true;
+    const stato = (t) => msg.replaceChildren(messaggio(t, true));
+    try {
+      stato("Creo l’album…");
+      const dati = partita
+        ? { tipo: "partita", squadra: squadre.value, casa: f.casa.value, trasferta: f.trasferta.value, data: f.data.value, competizione: f.competizione.value, link: f.link.value }
+        : { tipo: "album", squadra: squadre.value, titolo: f.titolo.value, categoria: f.categoria.value, anno: f.anno.value, dataTesto: f.dataTesto.value, descrizione: f.descrizione.value, competizione: "", link: f.link.value };
+      const r = await api("crea", dati);
+      const scelti = selezionaFile(files);
+      if (scelti.length) {
+        const t = await caricaFoto(r.id, scelti, stato);
+        stato("Fatto: " + t.aggiunte + " foto caricate" + (t.doppie ? ", " + t.doppie + " doppie scartate" : "") + (t.errori ? ", " + t.errori + " non leggibili" : "") + ".");
+      }
+      vista = { nome: "album", id: r.id };
+      disegna();
+    } catch (err) {
+      msg.replaceChildren(messaggio(err.message));
+      bottone.disabled = false;
+    }
+  } },
+  h("h2", {}, partita ? "Nuova partita" : "Nuovo album"),
+  h("p", { class: "aiuto" }, "Le foto si caricano da un link (Drive, Dropbox, o uno ZIP sul nostro sito), oppure scegliendole dal computer, o entrambi. L’album resta in bozza finché non lo pubblichi."),
+  h("div", { class: "griglia2" },
+    campo("squadra", "La nostra squadra (a cui si riferiscono le foto)", squadre),
+    partita ? campo("competizione", "Campionato / torneo (facoltativo)", inp("text", { id: "n-competizione", placeholder: "Serie C maschile, girone…", list: "elenco-competizioni" })) : campo("categoria", "Categoria nella galleria", h("select", { id: "n-categoria" }, Object.entries(sessione.categorie).map(([k, v]) => h("option", { value: k }, v)))),
+    ...(partita ? [
+      campo("casa", "Squadra di casa", inp("text", { id: "n-casa", required: true, list: "elenco-squadre", value: "Foiano Pallavolo" })),
+      campo("trasferta", "Squadra ospite", inp("text", { id: "n-trasferta", required: true, list: "elenco-squadre", placeholder: "Es. Polisportiva Savinese" })),
+      campo("data", "Data della partita (l’anno si ricava da qui)", inp("date", { id: "n-data", required: true })),
+      h("div", {}, h("label", {}, " "), h("button", { type: "button", class: "btn sec piccolo scambia", onclick: scambia }, h("span", {}, "⇄ Scambia casa/ospite"))),
+    ] : [
+      campo("titolo", "Titolo", inp("text", { id: "n-titolo", required: true })),
+      campo("anno", "Anno", inp("text", { id: "n-anno", maxlength: 4, placeholder: "2026" })),
+      campo("dataTesto", "Data (testo libero, facoltativa)", inp("text", { id: "n-dataTesto", placeholder: "Es. 6 aprile 2026" })),
+      campo("descrizione", "Descrizione", h("textarea", { id: "n-descrizione", rows: 3 })),
+    ])),
+  campo("link", "Link con le foto (facoltativo)", inp("url", { id: "n-link", placeholder: "https://drive.google.com/file/d/…  oppure https://www.foianopallavolo.it/mie-foto.zip" }),
+    "Drive: il file ZIP deve essere condiviso con «chiunque abbia il link». Cartelle di Drive e WeTransfer non si possono scaricare in automatico: scarica lo ZIP."),
+  campo("files", "Foto singole dal computer (facoltativo)", files, "Puoi sceglierne molte insieme: vengono caricate poche per volta."),
+  lista, h("datalist", { id: "elenco-competizioni" }, ["Serie C maschile", "Prima Divisione femminile", "Under 18", "Under 16", "Under 14", "Under 12", "Torneo", "Amichevole"].map((n) => h("option", { value: n }))),
+  msg,
+  h("p", {}, h("button", { class: "btn", type: "submit" }, h("span", {}, "Crea e carica le foto")), " ",
+    h("button", { class: "btn sec", type: "button", onclick: () => { vista = { nome: "elenco" }; disegna(); } }, h("span", {}, "Annulla"))));
+  corpo.replaceChildren(form);
+}
+
+// ---------- modifica di un album ----------
+function vistaAlbum(corpo) {
+  const trova = () => albums.find((a) => a.id === vista.id);
+  const msg = h("div");
+  const mostraTutto = async (primo) => {
+    if (primo || !trova()) await ricarica().catch(() => {});
+    const a = trova();
+    if (!a) {
+      vista = { nome: "elenco" };
+      return disegna();
+    }
+    corpo.replaceChildren(...pagina(a));
+    if (a.status === "working" || a.status === "queued") timer = setTimeout(() => mostraTutto(true), 2500);
+  };
+
+  const pagina = (a) => {
+    const partita = a.type === "partita";
+    const f = {};
+    const lavoro = a.status === "working" || a.status === "queued";
+    const squadre = h("select", {}, Object.entries(sessione.squadre).map(([k, v]) => h("option", Object.assign({ value: k }, (a.team || "altro") === k ? { selected: true } : {}), v)));
+    const salva = async (extra, testoOk) => {
+      try {
+        await api("salva", Object.assign({ id: a.id }, extra));
+        msg.replaceChildren(messaggio(testoOk || "Salvato.", true));
+        await ricarica();
+        corpo.replaceChildren(...pagina(trova()));
+      } catch (err) {
+        msg.replaceChildren(messaggio(err.message));
+      }
+    };
+    const dati = h("div", { class: "pannello" },
+      h("h2", {}, a.title),
+      h("p", { class: "aiuto" }, "Indirizzo pubblico: /galleria.html?album=" + a.id),
+      h("div", {}, badge(a), " ", a.status === "error" && a.step),
+      lavoro && [h("p", {}, a.step), h("div", { class: "barra-avanzamento" }, h("i", { style: "width:" + (a.progress || 0) + "%" }))],
+      a.report && h("p", { class: "aiuto" }, "Ultima importazione: " + a.report.aggiunte + " foto aggiunte, " + a.report.doppie + " doppie scartate, " + a.report.errori + " non leggibili."),
+      h("div", { class: "griglia2" },
+        h("div", {}, h("label", {}, "La nostra squadra"), squadre),
+        partita ? h("div", {}, h("label", {}, "Campionato / torneo"), (f.competizione = h("input", { type: "text", value: a.competition || "" }))) : h("div", {}, h("label", {}, "Titolo"), (f.titolo = h("input", { type: "text", value: a.title }))),
+        ...(partita ? [
+          h("div", {}, h("label", {}, "Squadra di casa"), (f.casa = h("input", { type: "text", value: a.home || "" }))),
+          h("div", {}, h("label", {}, "Squadra ospite"), (f.trasferta = h("input", { type: "text", value: a.away || "" }))),
+          h("div", {}, h("label", {}, "Data"), (f.data = h("input", { type: "date", value: a.matchDate || "" }))),
+        ] : [
+          h("div", {}, h("label", {}, "Anno"), (f.anno = h("input", { type: "text", maxlength: 4, value: a.year || "" }))),
+          h("div", {}, h("label", {}, "Data (testo)"), (f.dataTesto = h("input", { type: "text", value: a.date || "" }))),
+          h("div", {}, h("label", {}, "Categoria"), (f.categoria = h("select", {}, Object.entries(sessione.categorie).map(([k, v]) => h("option", Object.assign({ value: k }, a.category === k ? { selected: true } : {}), v))))),
+          h("div", {}, h("label", {}, "Descrizione"), (f.descrizione = h("textarea", { rows: 3 }, a.description || ""))),
+        ])),
+      h("p", {}, h("button", { class: "btn", onclick: () => salva(partita
+        ? { squadra: squadre.value, casa: f.casa.value, trasferta: f.trasferta.value, data: f.data.value, competizione: f.competizione.value }
+        : { squadra: squadre.value, titolo: f.titolo.value, anno: f.anno.value, dataTesto: f.dataTesto.value, categoria: f.categoria.value, descrizione: f.descrizione.value }) }, h("span", {}, "Salva i dati")), " ",
+        h("button", { class: "btn" + (a.published ? " sec" : ""), disabled: lavoro || !a.photos.length, onclick: () => salva({ published: !a.published }, a.published ? "L’album non è più visibile sul sito." : "Album pubblicato: è visibile sul sito.") }, h("span", {}, a.published ? "Nascondi dal sito" : "Pubblica sul sito")), " ",
+        h("button", { class: "btn pericolo", onclick: async () => { if (confirm("Eliminare l’album e tutte le sue foto? Non si può annullare.")) { await api("elimina-album", { id: a.id }); vista = { nome: "elenco" }; disegna(); } } }, h("span", {}, "Elimina l’album"))));
+
+    const filesIn = h("input", { type: "file", multiple: true, accept: "image/jpeg,image/png,image/webp" });
+    const linkIn = h("input", { type: "url", placeholder: "Link con altre foto (ZIP)" });
+    const aggiungi = h("div", { class: "pannello" },
+      h("h2", {}, "Aggiungi altre foto"),
+      h("label", {}, "Da un link"), linkIn,
+      h("p", {}, h("button", { class: "btn sec piccolo", disabled: lavoro, onclick: async () => {
+        try { await api("aggiungi", { id: a.id, link: linkIn.value }); linkIn.value = ""; mostraTutto(true); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+      } }, h("span", {}, "Importa dal link"))),
+      h("label", {}, "Dal computer"), filesIn,
+      h("p", {}, h("button", { class: "btn sec piccolo", disabled: lavoro, onclick: async () => {
+        const scelti = selezionaFile(filesIn);
+        if (!scelti.length) return;
+        try {
+          const t = await caricaFoto(a.id, scelti, (x) => msg.replaceChildren(messaggio(x, true)));
+          msg.replaceChildren(messaggio("Fatto: " + t.aggiunte + " foto caricate" + (t.doppie ? ", " + t.doppie + " doppie scartate" : "") + (t.errori ? ", " + t.errori + " non leggibili" : "") + ".", true));
+          await ricarica(); corpo.replaceChildren(...pagina(trova()));
+        } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+      } }, h("span", {}, "Carica le foto"))));
+
+    const griglia = h("div", { class: "pannello" },
+      h("h2", {}, "Foto (" + a.photos.length + ")"),
+      h("p", { class: "aiuto" }, "Clicca «Copertina» sulla foto da usare come immagine dell’album."),
+      h("div", { class: "fotogriglia" }, a.photos.map((p) => h("figure", { class: p.file === a.cover ? "copertina" : "" },
+        h("img", { src: "/assets/galleria-extra/" + a.id + "/" + p.file + "-t.webp", alt: "Foto " + p.file, loading: "lazy" }),
+        h("figcaption", {}, h("button", { onclick: () => salva({ cover: p.file }, "Copertina scelta.") }, p.file === a.cover ? "★ Copertina" : "Copertina"),
+          h("button", { onclick: async () => { if (confirm("Eliminare questa foto?")) { await api("elimina-foto", { id: a.id, file: p.file }); await ricarica(); corpo.replaceChildren(...pagina(trova())); } } }, "Elimina"))))));
+    return [h("p", {}, h("button", { class: "btn sec piccolo", onclick: () => { vista = { nome: "elenco" }; disegna(); } }, h("span", {}, "← Tutti gli album"))), msg, dati, aggiungi, griglia];
+  };
+  corpo.replaceChildren(h("p", { class: "caricamento" }, "Caricamento…"));
+  mostraTutto(true);
+}
+
+// ---------- utenti ----------
+async function vistaUtenti(corpo) {
+  const msg = h("div");
+  const disegnaLista = async () => {
+    const lista = (await api("utenti")).utenti;
+    const nome = h("input", { type: "text", id: "u-nome" });
+    const email = h("input", { type: "email", id: "u-email" });
+    const pw = h("input", { type: "password", id: "u-pw", autocomplete: "new-password" });
+    const mia = h("input", { type: "password", id: "u-mia", autocomplete: "new-password" });
+    corpo.replaceChildren(msg,
+      h("div", { class: "pannello" }, h("h2", {}, "Utenti con accesso"),
+        h("table", { class: "tabella" }, lista.map((u) => h("tr", {}, h("td", {}, u.nome), h("td", {}, u.email),
+          h("td", {}, u.email !== sessione.utente.email && h("button", { class: "btn pericolo piccolo", onclick: async () => { if (confirm("Togliere l’accesso a " + u.nome + "?")) { await api("utente-elimina", { email: u.email }); disegnaLista(); } } }, h("span", {}, "Elimina")))))),
+        h("h2", { style: "margin-top:24px" }, "Aggiungi una persona"),
+        h("div", { class: "griglia2" }, h("div", {}, h("label", { for: "u-nome" }, "Nome"), nome), h("div", {}, h("label", { for: "u-email" }, "E-mail"), email), h("div", {}, h("label", { for: "u-pw" }, "Password (almeno 12 caratteri)"), pw)),
+        h("p", {}, h("button", { class: "btn", onclick: async () => {
+          try { await api("utente-nuovo", { nome: nome.value, email: email.value, password: pw.value }); msg.replaceChildren(messaggio("Utente aggiunto.", true)); disegnaLista(); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+        } }, h("span", {}, "Aggiungi")))),
+      h("div", { class: "pannello" }, h("h2", {}, "La mia password"), h("label", { for: "u-mia" }, "Nuova password (almeno 12 caratteri)"), mia,
+        h("p", {}, h("button", { class: "btn sec", onclick: async () => {
+          try { await api("password", { password: mia.value }); mia.value = ""; msg.replaceChildren(messaggio("Password cambiata.", true)); } catch (err) { msg.replaceChildren(messaggio(err.message)); }
+        } }, h("span", {}, "Cambia password")))));
+  };
+  disegnaLista();
+}
+
+// ---------- controllo del server ----------
+async function vistaServer(corpo) {
+  const d = await api("diagnostica");
+  const riga = (nome, valore, buono) => h("tr", {}, h("td", {}, nome), h("td", { class: buono === undefined ? "" : buono ? "si" : "no" }, valore === true ? "sì" : valore === false ? "no" : valore == null ? "non trovato" : String(valore)));
+  corpo.replaceChildren(h("div", { class: "pannello diag" }, h("h2", {}, "Controllo del server"),
+    h("p", { class: "aiuto" }, "Serve per sapere se il backoffice può elaborare gli archivi grandi. Se «Esecuzione in secondo piano» è «no», funziona lo stesso ma l’elaborazione dipende dalla pagina."),
+    h("table", { class: "tabella" },
+      riga("Versione PHP", d.php), riga("Memoria (memory_limit)", d.memory_limit), riga("Tempo massimo (max_execution_time)", d.max_execution_time + " s"),
+      riga("Conversione in WebP (GD)", d.gd_webp, d.gd_webp), riga("Estensione ZIP", d.zip, d.zip), riga("Download (cURL)", d.curl, d.curl),
+      riga("Esecuzione in secondo piano", d.exec && !!d.php_cli, d.exec && !!d.php_cli), riga("PHP da riga di comando", d.php_cli),
+      riga("Cartelle scrivibili", d.scrivibile, d.scrivibile), riga("Spazio libero", d.spazio_libero_gb == null ? null : d.spazio_libero_gb + " GB"))));
+}
+
+// ---------- avvio ----------
+async function avvia() {
+  try {
+    sessione = await api("sessione");
+    csrf = sessione.csrf;
+    if (sessione.utente) await ricarica().catch(() => {});
+    disegna();
+  } catch (err) {
+    mostra(h("div", { class: "login" }, h("h2", {}, "Backoffice non raggiungibile"), messaggio(err.message)));
+  }
+}
+avvia();

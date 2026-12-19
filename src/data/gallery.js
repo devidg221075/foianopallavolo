@@ -13,6 +13,16 @@
 //
 // Una categoria compare nella pagina solo se ha almeno un album.
 
+// Squadre del club a cui si riferiscono le foto delle partite (le partite si raggruppano per anno e per squadra).
+export const GALLERY_TEAMS = {
+  "serie-c-maschile": "Serie C maschile",
+  "prima-divisione-femminile": "Prima Divisione femminile",
+  "giovanili-maschili": "Giovanili maschili",
+  "giovanili-femminili": "Giovanili femminili",
+  minivolley: "Minivolley",
+  altro: "Altre squadre",
+};
+
 export const GALLERY_CATEGORIES = [
   { id: "formazione", label: "Formazione" },
   { id: "squadre", label: "Squadre" },
@@ -66,6 +76,8 @@ const ALL_ALBUMS = [
   {
     id: "foiano-firenze-ovest-2026",
     title: "Foiano Pallavolo – Firenze Ovest",
+    matchDate: "2026-12-07",
+    team: "serie-c-maschile",
     category: "partite",
     date: "7 dicembre 2026",
     description:
@@ -232,6 +244,8 @@ const ALL_ALBUMS = [
   {
     id: "cortona-foiano-2026",
     title: "Cortona – Foiano Pallavolo",
+    matchDate: "2026-12-07",
+    team: "serie-c-maschile",
     category: "partite",
     date: "7 dicembre 2026",
     description:
@@ -367,6 +381,8 @@ const ALL_ALBUMS = [
   {
     id: "foiano-savinese-2026",
     title: "Foiano Pallavolo – Polisportiva Savinese",
+    matchDate: "2026-11-29",
+    team: "serie-c-maschile",
     category: "partite",
     date: "29 novembre 2026",
     description:
@@ -445,6 +461,7 @@ const ALL_ALBUMS = [
   {
     id: "foiano-savinese-2025",
     title: "Foiano Pallavolo – Polisportiva Savinese",
+    team: "serie-c-maschile",
     category: "partite",
     date: "2025",
     description:
@@ -614,6 +631,7 @@ const ALL_ALBUMS = [
   {
     id: "foiano-pisa-2025",
     title: "Foiano Pallavolo – Pisa",
+    team: "serie-c-maschile",
     category: "partite",
     date: "Ottobre 2025",
     description:
@@ -707,6 +725,7 @@ const ALL_ALBUMS = [
   {
     id: "foiano-prato-2025",
     title: "Foiano Pallavolo – Prato",
+    team: "serie-c-maschile",
     category: "partite",
     date: "Ottobre 2025",
     description:
@@ -839,6 +858,7 @@ const ALL_ALBUMS = [
   {
     id: "foiano-lupi-santa-croce",
     title: "Foiano Pallavolo – Lupi di Santa Croce",
+    team: "serie-c-maschile",
     category: "partite",
     description:
       "Le foto della partita di Serie C maschile tra Foiano Pallavolo e Lupi di Santa Croce.",
@@ -976,6 +996,7 @@ const ALL_ALBUMS = [
   {
     id: "prima-divisione-femminile-bulletta",
     title: "Prima Divisione femminile – Bulletta",
+    team: "prima-divisione-femminile",
     category: "partite",
     description:
       "Le foto della partita della Prima Divisione femminile contro la Bulletta.",
@@ -1065,6 +1086,7 @@ const ALL_ALBUMS = [
   {
     id: "foiano-colle-valdelsa",
     title: "Foiano Pallavolo – Colle Valdelsa",
+    team: "serie-c-maschile",
     category: "partite",
     description:
       "Le foto della partita di Serie C maschile tra Foiano Pallavolo e Colle Valdelsa.",
@@ -1135,6 +1157,7 @@ const ALL_ALBUMS = [
   {
     id: "prima-divisione-femminile-monteroni",
     title: "Prima Divisione femminile – Monteroni",
+    team: "prima-divisione-femminile",
     category: "partite",
     description:
       "Le foto della partita della Prima Divisione femminile contro Monteroni.",
@@ -1275,8 +1298,19 @@ export const photoAlt = (album, photo, index) =>
 // Gli album con published: false restano nel codice ma non compaiono nel sito.
 export const ALBUMS = ALL_ALBUMS.filter((album) => album.published !== false);
 
+const albumBase = (album) => album.base || "/assets/galleria/" + album.id + "/";
+
 export const albumPhotoSrc = (album, photo) =>
-  "/assets/galleria/" + album.id + "/" + photo.file + ".webp";
+  albumBase(album) + photo.file + ".webp";
 
 export const albumThumbSrc = (album, photo) =>
-  "/assets/galleria/" + album.id + "/" + photo.file + "-t.webp";
+  albumBase(album) + photo.file + "-t.webp";
+
+// Anno di un album (per raggruppare le partite): campo "year", oppure la data di gara "matchDate"
+// (AAAA-MM-GG), oppure un anno scritto nel testo della data. Senza niente: stringa vuota.
+export const albumYear = (album) => {
+  if (album.year) return String(album.year);
+  const text = (album.matchDate || "") + " " + (album.date || "");
+  const found = text.match(/\b(20\d\d|19\d\d)\b/);
+  return found ? found[1] : "";
+};

@@ -1,0 +1,37 @@
+# Backoffice della galleria — installazione e uso
+
+Il backoffice è nella cartella `admin/` del sito: si apre da `https://www.foianopallavolo.it/admin/`.
+Non usa database. Scrive direttamente sul sito, quindi quello che carichi è online subito (se pubblichi l'album).
+
+## Cosa deve avere il server (cPanel)
+- PHP **8.1 o più recente** (cPanel → *MultiPHP Manager*).
+- Estensioni PHP attive: **gd** (con supporto WebP), **zip**, **curl**, **mbstring** (cPanel → *Select PHP Version* → *Extensions*).
+- Spazio libero: l'ZIP scaricato (anche 1–2 GB) resta sul server solo durante l'importazione, poi si cancella.
+Dopo l'installazione la pagina **Server** del backoffice mostra tutto questo con «sì/no».
+
+## Installazione, passo per passo
+1. **Copia di sicurezza**: cPanel → *Backup* → scarica un backup della cartella principale del sito (`public_html`).
+2. **Carica lo ZIP del sito** (quello esportato, che ora contiene anche `admin/`): cPanel → *Gestione file* → apri la cartella principale del dominio `www.foianopallavolo.it` (di solito `public_html`) → *Carica* → scegli lo ZIP → torna alla cartella → clic destro sullo ZIP → *Estrai*. Se chiede di sovrascrivere, conferma.
+3. Apri `https://www.foianopallavolo.it/admin/`. La prima volta compare «Prima configurazione».
+4. **Codice di installazione**: in *Gestione file* apri `admin/dati/codice-installazione.txt` (la cartella `dati` viene creata proprio quando apri la pagina del punto 3) e copia il codice. Serve solo per creare il primo utente.
+5. Inserisci codice, nome, e-mail e password (almeno 12 caratteri). Sei dentro.
+6. Apri **Server** (in alto): devono essere «sì» GD/WebP, ZIP, cURL, cartelle scrivibili. Se qualcosa è «no», scrivimi cosa vedi.
+7. **Prova**: «+ Nuova partita» con un ZIP piccolo, poi «Pubblica sul sito» e controlla `galleria.html`.
+8. **Altre persone**: *Utenti* → «Aggiungi una persona» (nome, e-mail, password). Ognuno ha il proprio accesso.
+
+## Come si carica una partita
+«+ Nuova partita»: la nostra squadra, squadra di casa, squadra ospite (c'è il tasto per scambiarle), data (da qui si ricava l'anno), campionato.
+Poi il **link** con le foto e/o le **foto singole** dal computer. L'album nasce in **bozza**: scegli la copertina e premi «Pubblica sul sito».
+Sul sito le partite sono raggruppate per **anno** e, dentro l'anno, per **squadra**.
+
+### Link accettati
+- **Google Drive**: file ZIP condiviso con «chiunque abbia il link» (link del tipo `drive.google.com/file/d/…`). Le **cartelle** di Drive non si possono scaricare in automatico: in Drive → clic destro sulla cartella → *Scarica* → ottieni uno ZIP → caricalo su Drive come file e condividi quello, oppure caricalo sul sito (cPanel) e incolla il suo indirizzo.
+- **Dropbox**: link condiviso a un ZIP.
+- **ZIP sul nostro sito**: carichi lo ZIP da cPanel e incolli `https://www.foianopallavolo.it/nomefile.zip`.
+- WeTransfer non è supportato (non offre download diretti).
+
+## Cosa NON viene cancellato quando carichi un nuovo ZIP del sito
+Lo ZIP del sito non contiene `admin/dati/`, `galleria-dati/` e `assets/galleria-extra/`: si sovrascrive il resto, ma queste cartelle restano. **Sono però solo sul server**: includile nei backup di cPanel.
+
+## Sicurezza
+Password con almeno 12 caratteri; dopo 6 tentativi sbagliati si aspetta 15 minuti; ogni azione richiede una chiave di sessione (CSRF); la cartella `admin/dati/` è chiusa dal web (`.htaccess`); `/admin/` non è indicizzato dai motori di ricerca.

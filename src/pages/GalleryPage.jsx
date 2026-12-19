@@ -7,17 +7,20 @@ import {
 } from "@phosphor-icons/react";
 import { AlbumCard } from "../components/AlbumCard";
 import { PageHero } from "../components/PageHero";
+import { useAlbums } from "../hooks/useAlbums";
 import {
-  ALBUMS,
   GALLERY_CATEGORIES,
+  GALLERY_TEAMS,
   albumPhotoSrc,
+  albumYear,
   albumThumbSrc,
   photoAlt,
 } from "../data/gallery";
 
 export function GalleryPage() {
   const albumId = new URLSearchParams(location.search).get("album");
-  const album = ALBUMS.find((item) => item.id === albumId);
+  const { albums, loaded } = useAlbums();
+  const album = albums.find((item) => item.id === albumId);
   useEffect(() => {
     document.title = album
       ? album.title + " — Galleria — Foiano Pallavolo dal 1976"
@@ -31,15 +34,42 @@ export function GalleryPage() {
         image="story"
         crumb="GALLERIA"
       />
-      {album ? <AlbumView album={album} /> : <AlbumIndex />}
+      {album ? (
+        <AlbumView album={album} />
+      ) : albumId && !loaded ? (
+        <p className="gallery-loading teams-wrap">Caricamento dell’album…</p>
+      ) : (
+        <AlbumIndex albums={albums} />
+      )}
     </div>
   );
 }
 
-function AlbumIndex() {
+// Le partite si dividono per anno (le più recenti per prime); gli altri album restano in un elenco unico.
+function byYear(albums) {
+  const years = [...new Set(albums.map(albumYear))].sort((a, b) =>
+    a === "" ? 1 : b === "" ? -1 : b.localeCompare(a),
+  );
+  return years.map((year) => {
+    const ofYear = albums.filter((album) => albumYear(album) === year);
+    const teamIds = Object.keys(GALLERY_TEAMS).filter((id) =>
+      ofYear.some((album) => (album.team || "altro") === id),
+    );
+    return {
+      year,
+      teams: teamIds.map((id) => ({
+        id,
+        label: GALLERY_TEAMS[id],
+        albums: ofYear.filter((album) => (album.team || "altro") === id),
+      })),
+    };
+  });
+}
+
+function AlbumIndex({ albums: all }) {
   const groups = GALLERY_CATEGORIES.map((category) => ({
     category,
-    albums: ALBUMS.filter((album) => album.category === category.id),
+    albums: all.filter((album) => album.category === category.id),
   })).filter((group) => group.albums.length);
   return (
     <div className="gallery-index teams-wrap">
@@ -49,11 +79,29 @@ function AlbumIndex() {
           <h2 id={"cat-" + category.id} className="gallery-category-title">
             {category.label}
           </h2>
-          <div className="gallery-albums">
-            {albums.map((album) => (
-              <AlbumCard key={album.id} album={album} />
-            ))}
-          </div>
+          {category.id === "partite" ? (
+            byYear(albums).map(({ year, teams }) => (
+              <div key={year || "senza-anno"} className="gallery-year-group">
+                <h3 className="gallery-year">{year || "Altre partite"}</h3>
+                {teams.map((team) => (
+                  <div key={team.id} className="gallery-team-group">
+                    <h4 className="gallery-team">{team.label}</h4>
+                    <div className="gallery-albums">
+                      {team.albums.map((album) => (
+                        <AlbumCard key={album.id} album={album} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))
+          ) : (
+            <div className="gallery-albums">
+              {albums.map((album) => (
+                <AlbumCard key={album.id} album={album} />
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </div>
